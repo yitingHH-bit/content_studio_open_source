@@ -1,4 +1,4 @@
-Godot Content Authoring Studio
+Godot Content Authoring Studio V1.2
 English | 中文
 
 ENGLISH
