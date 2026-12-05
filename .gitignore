@@ -1,0 +1,9 @@
+.godot/
+*.log
+*.tmp
+*.bak
+private_content/
+backups/
+migration_backups/
+.env
+.env.*

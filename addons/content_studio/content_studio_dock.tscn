@@ -1,0 +1,1339 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://addons/content_studio/content_studio_dock.gd" id="1_script"]
+[ext_resource type="Script" path="res://addons/content_studio/content_studio_tune_panel.gd" id="2_tune"]
+[ext_resource type="Script" path="res://addons/content_studio/content_studio_rules_panel.gd" id="3_rules"]
+[ext_resource type="Script" path="res://addons/content_studio/content_studio_region_panel.gd" id="4_region"]
+[ext_resource type="Script" path="res://addons/content_studio/content_studio_character_panel.gd" id="5_character"]
+[ext_resource type="Script" path="res://addons/content_studio/content_studio_roster_preview_panel.gd" id="6_roster"]
+[ext_resource type="Script" path="res://addons/content_studio/content_studio_space_panel.gd" id="7_space"]
+
+[node name="ContentStudioDock" type="VBoxContainer"]
+custom_minimum_size = Vector2(1500, 600)
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 6
+script = ExtResource("1_script")
+
+[node name="Toolbar" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="Toolbar"]
+layout_mode = 2
+text = "Godot 内容创作软件"
+
+[node name="DirtyLabel" type="Label" parent="Toolbar"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "已同步"
+
+[node name="Spacer" type="Control" parent="Toolbar"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="LanguageLabel" type="Label" parent="Toolbar"]
+layout_mode = 2
+text = "界面语言"
+
+[node name="LanguageSelector" type="OptionButton" parent="Toolbar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(104, 0)
+layout_mode = 2
+
+[node name="ReloadButton" type="Button" parent="Toolbar"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "重新载入"
+
+[node name="RestoreButton" type="Button" parent="Toolbar"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "恢复上次剧情备份"
+tooltip_text = "恢复 content_authoring.json 最近一次保存前的版本；恢复前也会备份当前版本。"
+
+[node name="ValidateButton" type="Button" parent="Toolbar"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "校验内容"
+
+[node name="SaveButton" type="Button" parent="Toolbar"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "保存源数据"
+
+[node name="SyncButton" type="Button" parent="Toolbar"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "保存并同步到游戏"
+
+[node name="FileSyncBanner" type="HBoxContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="FileSyncLabel" type="Label" parent="FileSyncBanner"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "磁盘上的源文件已更新。"
+
+[node name="FileSyncReloadButton" type="Button" parent="FileSyncBanner"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "重新载入磁盘版本"
+
+[node name="FileSyncKeepButton" type="Button" parent="FileSyncBanner"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "保留我的编辑"
+
+[node name="StatusLabel" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+text = "正在载入……"
+
+[node name="MainTabs" type="TabContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="书籍" type="HSplitContainer" parent="MainTabs"]
+layout_mode = 2
+split_offset = 320
+
+[node name="BookSidebar" type="VBoxContainer" parent="MainTabs/书籍"]
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+
+[node name="BookSearch" type="LineEdit" parent="MainTabs/书籍/BookSidebar"]
+unique_name_in_owner = true
+layout_mode = 2
+placeholder_text = "搜索物件、书籍名称或 ID"
+clear_button_enabled = true
+
+[node name="BookList" type="ItemList" parent="MainTabs/书籍/BookSidebar"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+allow_reselect = true
+
+[node name="BookButtons" type="HBoxContainer" parent="MainTabs/书籍/BookSidebar"]
+layout_mode = 2
+
+[node name="NewBookButton" type="Button" parent="MainTabs/书籍/BookSidebar/BookButtons"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "新增书籍"
+
+[node name="NewItemButton" type="Button" parent="MainTabs/书籍/BookSidebar/BookButtons"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "新增物件"
+
+[node name="DuplicateBookButton" type="Button" parent="MainTabs/书籍/BookSidebar/BookButtons"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "复制"
+
+[node name="DeleteBookButton" type="Button" parent="MainTabs/书籍/BookSidebar/BookButtons"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "删除"
+
+[node name="ScanPlacementsButton" type="Button" parent="MainTabs/书籍/BookSidebar"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "扫描地图出生地点（按需）"
+tooltip_text = "仅在需要核对 GroundLoot 时扫描大型地图场景；扫描结束后释放文本缓存。"
+
+[node name="BookWorkspace" type="HSplitContainer" parent="MainTabs/书籍"]
+layout_mode = 2
+size_flags_horizontal = 3
+split_offset = 730
+
+[node name="BookForm" type="ScrollContainer" parent="MainTabs/书籍/BookWorkspace"]
+custom_minimum_size = Vector2(700, 0)
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="BookFormContent" type="VBoxContainer" parent="MainTabs/书籍/BookWorkspace/BookForm"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="IdentityGrid" type="GridContainer" parent="MainTabs/书籍/BookWorkspace/BookForm/BookFormContent"]
+layout_mode = 2
+columns = 2
+
+[node name="BookIdLabel" type="Label" parent="MainTabs/书籍/BookWorkspace/BookForm/BookFormContent/IdentityGrid"]
+layout_mode = 2
+text = "稳定 ID"
+
+[node name="BookId" type="LineEdit" parent="MainTabs/书籍/BookWorkspace/BookForm/BookFormContent/IdentityGrid"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "itm_book_..."
+
+[node name="BookIdHint" type="Label" parent="MainTabs/书籍/BookWorkspace/BookForm/BookFormContent"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.847059, 0.419608, 0.419608, 1)
+text = ""
+
+[node name="BookRegionLabel" type="Label" parent="MainTabs/书籍/BookWorkspace/BookForm/BookFormContent/IdentityGrid"]
+layout_mode = 2
+text = "来源区域 ID"
+
+[node name="BookRegionId" type="LineEdit" parent="MainTabs/书籍/BookWorkspace/BookForm/BookFormContent/IdentityGrid"]
+unique_name_in_owner = true
+layout_mode = 2
+placeholder_text = "region_example"
+
+[node name="BookSpaceIdsLabel" type="Label" parent="MainTabs/书籍/BookWorkspace/BookForm/BookFormContent/IdentityGrid"]
+layout_mode = 2
+text = "出生地点 ID（逗号分隔）"
+
+[node name="BookSpaceIds" type="LineEdit" parent="MainTabs/书籍/BookWorkspace/BookForm/BookFormContent/IdentityGrid"]
+unique_name_in_owner = true
+layout_mode = 2
+placeholder_text = "space_example_a, space_example_b"
+
+[node name="PickBookRegionRow" type="HBoxContainer" parent="MainTabs/书籍/BookWorkspace/BookForm/BookFormContent"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="PickBookRegionButton" type="Button" parent="MainTabs/书籍/BookWorkspace/BookForm/BookFormContent/PickBookRegionRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "选择区域"
+
+[node name="PickBookSpaceButton" type="Button" parent="MainTabs/书籍/BookWorkspace/BookForm/BookFormContent/PickBookRegionRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "选择出生地点"
+
+[node name="BookPlacementHint" type="Label" parent="MainTabs/书籍/BookWorkspace/BookForm/BookFormContent/PickBookRegionRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.662745, 0.662745, 0.662745, 1)
+text = "与场景 GroundLoot 中的 item_id 对应；可填多个出生地点。"
+
+[node name="ItemTypeLabel" type="Label" parent="MainTabs/书籍/BookWorkspace/BookForm/BookFormContent/IdentityGrid"]
+layout_mode = 2
+text = "物件类型"
+
+[node name="ItemType" type="LineEdit" parent="MainTabs/书籍/BookWorkspace/BookForm/BookFormContent/IdentityGrid"]
+unique_name_in_owner = true
+layout_mode = 2
+placeholder_text = "MATERIAL / CONSUMABLE / BOOK ..."
+
+[node name="BookTitleZhLabel" type="Label" parent="MainTabs/书籍/BookWorkspace/BookForm/BookFormContent/IdentityGrid"]
+layout_mode = 2
+text = "中文名称"
+
+[node name="BookTitleZh" type="LineEdit" parent="MainTabs/书籍/BookWorkspace/BookForm/BookFormContent/IdentityGrid"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="BookTitleEnLabel" type="Label" parent="MainTabs/书籍/BookWorkspace/BookForm/BookFormContent/IdentityGrid"]
+layout_mode = 2
+text = "英文名称"
+
+[node name="BookTitleEn" type="LineEdit" parent="MainTabs/书籍/BookWorkspace/BookForm/BookFormContent/IdentityGrid"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="BookTagsLabel" type="Label" parent="MainTabs/书籍/BookWorkspace/BookForm/BookFormContent/IdentityGrid"]
+layout_mode = 2
+text = "标签（逗号分隔）"
+
+[node name="BookTags" type="LineEdit" parent="MainTabs/书籍/BookWorkspace/BookForm/BookFormContent/IdentityGrid"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "BOOK, READABLE"
+
+[node name="BookLoadLabel" type="Label" parent="MainTabs/书籍/BookWorkspace/BookForm/BookFormContent/IdentityGrid"]
+layout_mode = 2
+text = "重量"
+
+[node name="BookLoad" type="SpinBox" parent="MainTabs/书籍/BookWorkspace/BookForm/BookFormContent/IdentityGrid"]
+unique_name_in_owner = true
+layout_mode = 2
+max_value = 100.0
+step = 0.1
+value = 0.4
+
+[node name="BookIconPathLabel" type="Label" parent="MainTabs/书籍/BookWorkspace/BookForm/BookFormContent/IdentityGrid"]
+layout_mode = 2
+text = "图标资源路径"
+
+[node name="BookIconPath" type="LineEdit" parent="MainTabs/书籍/BookWorkspace/BookForm/BookFormContent/IdentityGrid"]
+unique_name_in_owner = true
+layout_mode = 2
+placeholder_text = "res://...png"
+
+[node name="BookIconRegionLabel" type="Label" parent="MainTabs/书籍/BookWorkspace/BookForm/BookFormContent/IdentityGrid"]
+layout_mode = 2
+text = "图标区域 x,y,w,h"
+
+[node name="BookIconRegion" type="LineEdit" parent="MainTabs/书籍/BookWorkspace/BookForm/BookFormContent/IdentityGrid"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "0,0,32,32"
+
+[node name="BookDescZhLabel" type="Label" parent="MainTabs/书籍/BookWorkspace/BookForm/BookFormContent"]
+layout_mode = 2
+text = "背包说明 · 中文"
+
+[node name="BookDescZh" type="TextEdit" parent="MainTabs/书籍/BookWorkspace/BookForm/BookFormContent"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+wrap_mode = 1
+
+[node name="BookDescEnLabel" type="Label" parent="MainTabs/书籍/BookWorkspace/BookForm/BookFormContent"]
+layout_mode = 2
+text = "背包说明 · English"
+
+[node name="BookDescEn" type="TextEdit" parent="MainTabs/书籍/BookWorkspace/BookForm/BookFormContent"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+wrap_mode = 1
+
+[node name="BookPagesZhLabel" type="Label" parent="MainTabs/书籍/BookWorkspace/BookForm/BookFormContent"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "正文 · 中文（分页处单独写 --- PAGE ---）"
+
+[node name="BookPagesZh" type="TextEdit" parent="MainTabs/书籍/BookWorkspace/BookForm/BookFormContent"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 170)
+layout_mode = 2
+wrap_mode = 1
+
+[node name="BookPagesEnLabel" type="Label" parent="MainTabs/书籍/BookWorkspace/BookForm/BookFormContent"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "正文 · English（分页处单独写 --- PAGE ---）"
+
+[node name="BookPagesEn" type="TextEdit" parent="MainTabs/书籍/BookWorkspace/BookForm/BookFormContent"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 170)
+layout_mode = 2
+wrap_mode = 1
+
+[node name="BookPreviewColumn" type="VBoxContainer" parent="MainTabs/书籍/BookWorkspace"]
+custom_minimum_size = Vector2(380, 0)
+layout_mode = 2
+
+[node name="BookPreviewTitle" type="Label" parent="MainTabs/书籍/BookWorkspace/BookPreviewColumn"]
+layout_mode = 2
+text = "物件说明 / 书籍阅读预览"
+
+[node name="BookPreview" type="RichTextLabel" parent="MainTabs/书籍/BookWorkspace/BookPreviewColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+bbcode_enabled = true
+fit_content = false
+scroll_active = true
+
+[node name="剧情链与事件" type="HSplitContainer" parent="MainTabs"]
+unique_name_in_owner = true
+layout_mode = 2
+split_offset = 360
+
+[node name="StorySidebar" type="VBoxContainer" parent="MainTabs/剧情链与事件"]
+custom_minimum_size = Vector2(340, 0)
+layout_mode = 2
+
+[node name="StorySearch" type="LineEdit" parent="MainTabs/剧情链与事件/StorySidebar"]
+unique_name_in_owner = true
+layout_mode = 2
+placeholder_text = "搜索剧情链、事件或地点"
+clear_button_enabled = true
+
+[node name="StoryTree" type="Tree" parent="MainTabs/剧情链与事件/StorySidebar"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+hide_root = true
+columns = 1
+
+[node name="StoryButtonsA" type="HBoxContainer" parent="MainTabs/剧情链与事件/StorySidebar"]
+layout_mode = 2
+
+[node name="NewChainButton" type="Button" parent="MainTabs/剧情链与事件/StorySidebar/StoryButtonsA"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "新增剧情链"
+
+[node name="NewEventButton" type="Button" parent="MainTabs/剧情链与事件/StorySidebar/StoryButtonsA"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "新增事件"
+
+[node name="StoryButtonsB" type="HBoxContainer" parent="MainTabs/剧情链与事件/StorySidebar"]
+layout_mode = 2
+
+[node name="DuplicateStoryButton" type="Button" parent="MainTabs/剧情链与事件/StorySidebar/StoryButtonsB"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "复制所选"
+
+[node name="DeleteStoryButton" type="Button" parent="MainTabs/剧情链与事件/StorySidebar/StoryButtonsB"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "删除所选"
+
+[node name="StoryWorkspace" type="HSplitContainer" parent="MainTabs/剧情链与事件"]
+layout_mode = 2
+size_flags_horizontal = 3
+split_offset = 760
+
+[node name="StoryForm" type="ScrollContainer" parent="MainTabs/剧情链与事件/StoryWorkspace"]
+custom_minimum_size = Vector2(720, 0)
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="StoryFormContent" type="VBoxContainer" parent="MainTabs/剧情链与事件/StoryWorkspace/StoryForm"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="ChainHeader" type="Label" parent="MainTabs/剧情链与事件/StoryWorkspace/StoryForm/StoryFormContent"]
+layout_mode = 2
+text = "剧情链"
+
+[node name="ChainGrid" type="GridContainer" parent="MainTabs/剧情链与事件/StoryWorkspace/StoryForm/StoryFormContent"]
+layout_mode = 2
+columns = 2
+
+[node name="ChainIdLabel" type="Label" parent="MainTabs/剧情链与事件/StoryWorkspace/StoryForm/StoryFormContent/ChainGrid"]
+layout_mode = 2
+text = "剧情链 ID"
+
+[node name="ChainId" type="LineEdit" parent="MainTabs/剧情链与事件/StoryWorkspace/StoryForm/StoryFormContent/ChainGrid"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="ChainIdHint" type="Label" parent="MainTabs/剧情链与事件/StoryWorkspace/StoryForm/StoryFormContent"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.847059, 0.419608, 0.419608, 1)
+text = ""
+
+[node name="ChainTitleZhLabel" type="Label" parent="MainTabs/剧情链与事件/StoryWorkspace/StoryForm/StoryFormContent/ChainGrid"]
+layout_mode = 2
+text = "中文标题"
+
+[node name="ChainTitleZh" type="LineEdit" parent="MainTabs/剧情链与事件/StoryWorkspace/StoryForm/StoryFormContent/ChainGrid"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="ChainTitleEnLabel" type="Label" parent="MainTabs/剧情链与事件/StoryWorkspace/StoryForm/StoryFormContent/ChainGrid"]
+layout_mode = 2
+text = "英文标题"
+
+[node name="ChainTitleEn" type="LineEdit" parent="MainTabs/剧情链与事件/StoryWorkspace/StoryForm/StoryFormContent/ChainGrid"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="ChainRegionLabel" type="Label" parent="MainTabs/剧情链与事件/StoryWorkspace/StoryForm/StoryFormContent/ChainGrid"]
+layout_mode = 2
+text = "所属区域"
+
+[node name="ChainRegion" type="LineEdit" parent="MainTabs/剧情链与事件/StoryWorkspace/StoryForm/StoryFormContent/ChainGrid"]
+unique_name_in_owner = true
+layout_mode = 2
+placeholder_text = "region_example"
+
+[node name="ChainSummaryLabel" type="Label" parent="MainTabs/剧情链与事件/StoryWorkspace/StoryForm/StoryFormContent"]
+layout_mode = 2
+text = "设计摘要"
+
+[node name="ChainSummary" type="TextEdit" parent="MainTabs/剧情链与事件/StoryWorkspace/StoryForm/StoryFormContent"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+wrap_mode = 1
+
+[node name="EventHeader" type="Label" parent="MainTabs/剧情链与事件/StoryWorkspace/StoryForm/StoryFormContent"]
+layout_mode = 2
+text = "所选事件"
+
+[node name="EventGrid" type="GridContainer" parent="MainTabs/剧情链与事件/StoryWorkspace/StoryForm/StoryFormContent"]
+layout_mode = 2
+columns = 2
+
+[node name="EventIdLabel" type="Label" parent="MainTabs/剧情链与事件/StoryWorkspace/StoryForm/StoryFormContent/EventGrid"]
+layout_mode = 2
+text = "事件 ID"
+
+[node name="EventId" type="LineEdit" parent="MainTabs/剧情链与事件/StoryWorkspace/StoryForm/StoryFormContent/EventGrid"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="EventIdHint" type="Label" parent="MainTabs/剧情链与事件/StoryWorkspace/StoryForm/StoryFormContent"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.847059, 0.419608, 0.419608, 1)
+text = ""
+
+[node name="EventTitleZhLabel" type="Label" parent="MainTabs/剧情链与事件/StoryWorkspace/StoryForm/StoryFormContent/EventGrid"]
+layout_mode = 2
+text = "中文标题"
+
+[node name="EventTitleZh" type="LineEdit" parent="MainTabs/剧情链与事件/StoryWorkspace/StoryForm/StoryFormContent/EventGrid"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="EventTitleEnLabel" type="Label" parent="MainTabs/剧情链与事件/StoryWorkspace/StoryForm/StoryFormContent/EventGrid"]
+layout_mode = 2
+text = "英文标题"
+
+[node name="EventTitleEn" type="LineEdit" parent="MainTabs/剧情链与事件/StoryWorkspace/StoryForm/StoryFormContent/EventGrid"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="EventEnabledLabel" type="Label" parent="MainTabs/剧情链与事件/StoryWorkspace/StoryForm/StoryFormContent/EventGrid"]
+layout_mode = 2
+text = "启用"
+
+[node name="EventEnabled" type="CheckBox" parent="MainTabs/剧情链与事件/StoryWorkspace/StoryForm/StoryFormContent/EventGrid"]
+unique_name_in_owner = true
+layout_mode = 2
+button_pressed = true
+
+[node name="EventOrderLabel" type="Label" parent="MainTabs/剧情链与事件/StoryWorkspace/StoryForm/StoryFormContent/EventGrid"]
+layout_mode = 2
+text = "顺序 / 优先级"
+
+[node name="EventOrder" type="SpinBox" parent="MainTabs/剧情链与事件/StoryWorkspace/StoryForm/StoryFormContent/EventGrid"]
+unique_name_in_owner = true
+layout_mode = 2
+max_value = 9999.0
+
+[node name="TriggerModeLabel" type="Label" parent="MainTabs/剧情链与事件/StoryWorkspace/StoryForm/StoryFormContent/EventGrid"]
+layout_mode = 2
+text = "触发方式"
+
+[node name="TriggerMode" type="OptionButton" parent="MainTabs/剧情链与事件/StoryWorkspace/StoryForm/StoryFormContent/EventGrid"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="EventSpaceIdLabel" type="Label" parent="MainTabs/剧情链与事件/StoryWorkspace/StoryForm/StoryFormContent/EventGrid"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "地点 space_id"
+
+[node name="EventSpaceId" type="LineEdit" parent="MainTabs/剧情链与事件/StoryWorkspace/StoryForm/StoryFormContent/EventGrid"]
+unique_name_in_owner = true
+layout_mode = 2
+placeholder_text = "space_example"
+
+[node name="EventMarkerIdLabel" type="Label" parent="MainTabs/剧情链与事件/StoryWorkspace/StoryForm/StoryFormContent/EventGrid"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "地图挂点 ID"
+
+[node name="EventMarkerId" type="LineEdit" parent="MainTabs/剧情链与事件/StoryWorkspace/StoryForm/StoryFormContent/EventGrid"]
+unique_name_in_owner = true
+layout_mode = 2
+placeholder_text = "marker_example"
+
+[node name="EventTriggerRegionLabel" type="Label" parent="MainTabs/剧情链与事件/StoryWorkspace/StoryForm/StoryFormContent/EventGrid"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "区域 ID（随机）"
+
+[node name="EventTriggerRegionId" type="LineEdit" parent="MainTabs/剧情链与事件/StoryWorkspace/StoryForm/StoryFormContent/EventGrid"]
+unique_name_in_owner = true
+layout_mode = 2
+placeholder_text = "region_example"
+
+[node name="EventChanceLabel" type="Label" parent="MainTabs/剧情链与事件/StoryWorkspace/StoryForm/StoryFormContent/EventGrid"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "触发概率（%）"
+
+[node name="EventChance" type="SpinBox" parent="MainTabs/剧情链与事件/StoryWorkspace/StoryForm/StoryFormContent/EventGrid"]
+unique_name_in_owner = true
+layout_mode = 2
+min_value = 1.0
+max_value = 100.0
+value = 10.0
+step = 1.0
+
+[node name="EventPhasesLabel" type="Label" parent="MainTabs/剧情链与事件/StoryWorkspace/StoryForm/StoryFormContent/EventGrid"]
+layout_mode = 2
+text = "阶段（逗号分隔）"
+
+[node name="EventPhases" type="LineEdit" parent="MainTabs/剧情链与事件/StoryWorkspace/StoryForm/StoryFormContent/EventGrid"]
+unique_name_in_owner = true
+layout_mode = 2
+placeholder_text = "DAY, DUSK, NIGHT, RIFT"
+
+[node name="EventTimeStartLabel" type="Label" parent="MainTabs/剧情链与事件/StoryWorkspace/StoryForm/StoryFormContent/EventGrid"]
+layout_mode = 2
+text = "开始分钟（0—1439）"
+
+[node name="EventTimeStart" type="SpinBox" parent="MainTabs/剧情链与事件/StoryWorkspace/StoryForm/StoryFormContent/EventGrid"]
+unique_name_in_owner = true
+layout_mode = 2
+max_value = 1439.0
+
+[node name="EventTimeEndLabel" type="Label" parent="MainTabs/剧情链与事件/StoryWorkspace/StoryForm/StoryFormContent/EventGrid"]
+layout_mode = 2
+text = "结束分钟（0—1439）"
+
+[node name="EventTimeEnd" type="SpinBox" parent="MainTabs/剧情链与事件/StoryWorkspace/StoryForm/StoryFormContent/EventGrid"]
+unique_name_in_owner = true
+layout_mode = 2
+max_value = 1439.0
+value = 1439.0
+
+[node name="EventOnceLabel" type="Label" parent="MainTabs/剧情链与事件/StoryWorkspace/StoryForm/StoryFormContent/EventGrid"]
+layout_mode = 2
+text = "只触发一次"
+
+[node name="EventOnce" type="CheckBox" parent="MainTabs/剧情链与事件/StoryWorkspace/StoryForm/StoryFormContent/EventGrid"]
+unique_name_in_owner = true
+layout_mode = 2
+button_pressed = true
+
+[node name="QuickPickRow" type="HBoxContainer" parent="MainTabs/剧情链与事件/StoryWorkspace/StoryForm/StoryFormContent"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="QuickPickLabel" type="Label" parent="MainTabs/剧情链与事件/StoryWorkspace/StoryForm/StoryFormContent/QuickPickRow"]
+layout_mode = 2
+text = "从目录快速填入："
+
+[node name="PickRegionButton" type="Button" parent="MainTabs/剧情链与事件/StoryWorkspace/StoryForm/StoryFormContent/QuickPickRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "区域"
+
+[node name="PickSpaceButton" type="Button" parent="MainTabs/剧情链与事件/StoryWorkspace/StoryForm/StoryFormContent/QuickPickRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "地点"
+
+[node name="PickMarkerButton" type="Button" parent="MainTabs/剧情链与事件/StoryWorkspace/StoryForm/StoryFormContent/QuickPickRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "挂点"
+
+[node name="EventRequiredFlagsLabel" type="Label" parent="MainTabs/剧情链与事件/StoryWorkspace/StoryForm/StoryFormContent"]
+layout_mode = 2
+text = "必须已有的旗标（逗号分隔）"
+
+[node name="EventRequiredFlags" type="LineEdit" parent="MainTabs/剧情链与事件/StoryWorkspace/StoryForm/StoryFormContent"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="EventAbsentFlagsLabel" type="Label" parent="MainTabs/剧情链与事件/StoryWorkspace/StoryForm/StoryFormContent"]
+layout_mode = 2
+text = "必须不存在的旗标（逗号分隔）"
+
+[node name="EventAbsentFlags" type="LineEdit" parent="MainTabs/剧情链与事件/StoryWorkspace/StoryForm/StoryFormContent"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="EventRequiredItemsLabel" type="Label" parent="MainTabs/剧情链与事件/StoryWorkspace/StoryForm/StoryFormContent"]
+layout_mode = 2
+text = "需要物品（格式：物品ID:数量, 物品ID:数量）"
+
+[node name="EventRequiredItems" type="LineEdit" parent="MainTabs/剧情链与事件/StoryWorkspace/StoryForm/StoryFormContent"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="EventNextIdLabel" type="Label" parent="MainTabs/剧情链与事件/StoryWorkspace/StoryForm/StoryFormContent"]
+layout_mode = 2
+text = "默认后续事件 ID"
+
+[node name="EventNextId" type="LineEdit" parent="MainTabs/剧情链与事件/StoryWorkspace/StoryForm/StoryFormContent"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="PickNextEventRow" type="HBoxContainer" parent="MainTabs/剧情链与事件/StoryWorkspace/StoryForm/StoryFormContent"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="PickNextEventButton" type="Button" parent="MainTabs/剧情链与事件/StoryWorkspace/StoryForm/StoryFormContent/PickNextEventRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "从已有事件选择后续 ID"
+
+[node name="EventNextIdHint" type="Label" parent="MainTabs/剧情链与事件/StoryWorkspace/StoryForm/StoryFormContent/PickNextEventRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.662745, 0.662745, 0.662745, 1)
+text = ""
+
+[node name="EventSpeakerLabel" type="Label" parent="MainTabs/剧情链与事件/StoryWorkspace/StoryForm/StoryFormContent"]
+layout_mode = 2
+text = "说话者（留空即环境叙述）"
+
+[node name="EventSpeaker" type="LineEdit" parent="MainTabs/剧情链与事件/StoryWorkspace/StoryForm/StoryFormContent"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="EventLinesZhLabel" type="Label" parent="MainTabs/剧情链与事件/StoryWorkspace/StoryForm/StoryFormContent"]
+layout_mode = 2
+text = "剧情文本 · 中文（段落处单独写 --- PAGE ---）"
+
+[node name="EventLinesZh" type="TextEdit" parent="MainTabs/剧情链与事件/StoryWorkspace/StoryForm/StoryFormContent"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 130)
+layout_mode = 2
+wrap_mode = 1
+
+[node name="EventLinesEnLabel" type="Label" parent="MainTabs/剧情链与事件/StoryWorkspace/StoryForm/StoryFormContent"]
+layout_mode = 2
+text = "剧情文本 · English（段落处单独写 --- PAGE ---）"
+
+[node name="EventLinesEn" type="TextEdit" parent="MainTabs/剧情链与事件/StoryWorkspace/StoryForm/StoryFormContent"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 130)
+layout_mode = 2
+wrap_mode = 1
+
+[node name="EventChoicesLabel" type="Label" parent="MainTabs/剧情链与事件/StoryWorkspace/StoryForm/StoryFormContent"]
+layout_mode = 2
+text = "选择（每行：ID | 中文 | English | 后续事件ID | 可选设置旗标）"
+
+[node name="EventChoices" type="TextEdit" parent="MainTabs/剧情链与事件/StoryWorkspace/StoryForm/StoryFormContent"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 100)
+layout_mode = 2
+wrap_mode = 1
+
+[node name="EventActionsLabel" type="Label" parent="MainTabs/剧情链与事件/StoryWorkspace/StoryForm/StoryFormContent"]
+layout_mode = 2
+text = "完成结果（每行：SET_FLAG | flag | true，或 GIVE_ITEM | item_id | 1）"
+
+[node name="EventActionPickerRow" type="HBoxContainer" parent="MainTabs/剧情链与事件/StoryWorkspace/StoryForm/StoryFormContent"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="PickFlagButton" type="Button" parent="MainTabs/剧情链与事件/StoryWorkspace/StoryForm/StoryFormContent/EventActionPickerRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "插入旗标"
+
+[node name="PickItemButton" type="Button" parent="MainTabs/剧情链与事件/StoryWorkspace/StoryForm/StoryFormContent/EventActionPickerRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "插入物品"
+
+[node name="PickCombatButton" type="Button" parent="MainTabs/剧情链与事件/StoryWorkspace/StoryForm/StoryFormContent/EventActionPickerRow"]
+unique_name_in_owner = true
+unique_name_in_owner = true
+layout_mode = 2
+text = "插入战斗目标"
+
+[node name="EventActions" type="TextEdit" parent="MainTabs/剧情链与事件/StoryWorkspace/StoryForm/StoryFormContent"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 120)
+layout_mode = 2
+wrap_mode = 1
+
+[node name="StoryPreviewColumn" type="VBoxContainer" parent="MainTabs/剧情链与事件/StoryWorkspace"]
+custom_minimum_size = Vector2(390, 0)
+layout_mode = 2
+
+[node name="StoryPreviewTitle" type="Label" parent="MainTabs/剧情链与事件/StoryWorkspace/StoryPreviewColumn"]
+layout_mode = 2
+text = "触发与演出预览"
+
+[node name="StoryPreview" type="RichTextLabel" parent="MainTabs/剧情链与事件/StoryWorkspace/StoryPreviewColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+bbcode_enabled = true
+fit_content = false
+scroll_active = true
+
+[node name="ID目录" type="HSplitContainer" parent="MainTabs"]
+layout_mode = 2
+split_offset = 420
+
+[node name="CatalogSidebar" type="VBoxContainer" parent="MainTabs/ID目录"]
+custom_minimum_size = Vector2(400, 0)
+layout_mode = 2
+
+[node name="CatalogHint" type="Label" parent="MainTabs/ID目录/CatalogSidebar"]
+layout_mode = 2
+text = "浏览已有 ID。单击条目查看详情，双击复制 ID 到剪贴板。"
+
+[node name="CatalogSearch" type="LineEdit" parent="MainTabs/ID目录/CatalogSidebar"]
+unique_name_in_owner = true
+layout_mode = 2
+placeholder_text = "搜索 ID、标题、区域、挂点"
+clear_button_enabled = true
+
+[node name="CatalogTree" type="Tree" parent="MainTabs/ID目录/CatalogSidebar"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+hide_root = true
+columns = 1
+
+[node name="CatalogDetail" type="RichTextLabel" parent="MainTabs/ID目录"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+bbcode_enabled = true
+fit_content = false
+scroll_active = true
+text = "选择左侧条目查看详情。"
+
+[node name="数值调参" type="HSplitContainer" parent="MainTabs"]
+unique_name_in_owner = true
+layout_mode = 2
+split_offset = 280
+script = ExtResource("2_tune")
+
+[node name="TuneSidebar" type="VBoxContainer" parent="MainTabs/数值调参"]
+custom_minimum_size = Vector2(260, 0)
+layout_mode = 2
+
+[node name="TuneHint" type="Label" parent="MainTabs/数值调参/TuneSidebar"]
+layout_mode = 2
+text = "常用数值调参。修改会写入 numerical_config、action_cost_rules、exploration_world_rules。"
+
+[node name="TuneGroupTree" type="Tree" parent="MainTabs/数值调参/TuneSidebar"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+hide_root = true
+columns = 1
+
+[node name="TuneWorkspace" type="VBoxContainer" parent="MainTabs/数值调参"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="TuneSourceLabel" type="Label" parent="MainTabs/数值调参/TuneWorkspace"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "选择左侧分组开始调参。"
+
+[node name="TuneFormScroll" type="ScrollContainer" parent="MainTabs/数值调参/TuneWorkspace"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="TuneForm" type="VBoxContainer" parent="MainTabs/数值调参/TuneWorkspace/TuneFormScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="规则编辑" type="HSplitContainer" parent="MainTabs"]
+unique_name_in_owner = true
+layout_mode = 2
+split_offset = 360
+script = ExtResource("3_rules")
+
+[node name="RulesSidebar" type="VBoxContainer" parent="MainTabs/规则编辑"]
+custom_minimum_size = Vector2(340, 0)
+layout_mode = 2
+
+[node name="RulesHintTop" type="Label" parent="MainTabs/规则编辑/RulesSidebar"]
+layout_mode = 2
+text = "浏览 rules_manifest 中的规则文件。支持 JSON 编辑、格式化与外部修改同步。"
+
+[node name="RulesSearch" type="LineEdit" parent="MainTabs/规则编辑/RulesSidebar"]
+unique_name_in_owner = true
+layout_mode = 2
+placeholder_text = "搜索规则文件名、领域或状态"
+clear_button_enabled = true
+
+[node name="RulesTree" type="Tree" parent="MainTabs/规则编辑/RulesSidebar"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+hide_root = true
+columns = 1
+
+[node name="RulesWorkspace" type="VBoxContainer" parent="MainTabs/规则编辑"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="RulesMeta" type="RichTextLabel" parent="MainTabs/规则编辑/RulesWorkspace"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 90)
+layout_mode = 2
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
+
+[node name="RulesToolbar" type="HBoxContainer" parent="MainTabs/规则编辑/RulesWorkspace"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="RulesFormatButton" type="Button" parent="MainTabs/规则编辑/RulesWorkspace/RulesToolbar"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "格式化 JSON"
+
+[node name="RulesHint" type="Label" parent="MainTabs/规则编辑/RulesWorkspace/RulesToolbar"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "可直接编辑 JSON。"
+
+[node name="RulesEditor" type="TextEdit" parent="MainTabs/规则编辑/RulesWorkspace"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+wrap_mode = 0
+syntax_highlighter = null
+
+[node name="区域" type="HSplitContainer" parent="MainTabs"]
+unique_name_in_owner = true
+layout_mode = 2
+split_offset = 320
+script = ExtResource("4_region")
+
+[node name="RegionSidebar" type="VBoxContainer" parent="MainTabs/区域"]
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+
+[node name="RegionHint" type="Label" parent="MainTabs/区域/RegionSidebar"]
+layout_mode = 2
+text = "浏览各区域。左侧数据来自场景目录与扫描；右侧可编辑区域说明。"
+
+[node name="RegionSearch" type="LineEdit" parent="MainTabs/区域/RegionSidebar"]
+unique_name_in_owner = true
+layout_mode = 2
+placeholder_text = "搜索区域 ID 或名称"
+clear_button_enabled = true
+
+[node name="RegionTree" type="Tree" parent="MainTabs/区域/RegionSidebar"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+hide_root = true
+columns = 1
+
+[node name="RegionWorkspace" type="HSplitContainer" parent="MainTabs/区域"]
+layout_mode = 2
+size_flags_horizontal = 3
+split_offset = 520
+
+[node name="RegionDetail" type="RichTextLabel" parent="MainTabs/区域/RegionWorkspace"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+bbcode_enabled = true
+fit_content = false
+scroll_active = true
+
+[node name="RegionFormScroll" type="ScrollContainer" parent="MainTabs/区域/RegionWorkspace"]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="RegionForm" type="VBoxContainer" parent="MainTabs/区域/RegionWorkspace/RegionFormScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="RegionFormTitle" type="Label" parent="MainTabs/区域/RegionWorkspace/RegionFormScroll/RegionForm"]
+layout_mode = 2
+text = "区域说明（写入 content_authoring.json）"
+
+[node name="RegionTitleZhLabel" type="Label" parent="MainTabs/区域/RegionWorkspace/RegionFormScroll/RegionForm"]
+layout_mode = 2
+text = "中文名称"
+
+[node name="RegionTitleZh" type="LineEdit" parent="MainTabs/区域/RegionWorkspace/RegionFormScroll/RegionForm"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="RegionTitleEnLabel" type="Label" parent="MainTabs/区域/RegionWorkspace/RegionFormScroll/RegionForm"]
+layout_mode = 2
+text = "英文名称"
+
+[node name="RegionTitleEn" type="LineEdit" parent="MainTabs/区域/RegionWorkspace/RegionFormScroll/RegionForm"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="RegionSummaryZhLabel" type="Label" parent="MainTabs/区域/RegionWorkspace/RegionFormScroll/RegionForm"]
+layout_mode = 2
+text = "中文说明"
+
+[node name="RegionSummaryZh" type="TextEdit" parent="MainTabs/区域/RegionWorkspace/RegionFormScroll/RegionForm"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 90)
+layout_mode = 2
+wrap_mode = 1
+
+[node name="RegionSummaryEnLabel" type="Label" parent="MainTabs/区域/RegionWorkspace/RegionFormScroll/RegionForm"]
+layout_mode = 2
+text = "英文说明"
+
+[node name="RegionSummaryEn" type="TextEdit" parent="MainTabs/区域/RegionWorkspace/RegionFormScroll/RegionForm"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 90)
+layout_mode = 2
+wrap_mode = 1
+
+[node name="RegionNotesLabel" type="Label" parent="MainTabs/区域/RegionWorkspace/RegionFormScroll/RegionForm"]
+layout_mode = 2
+text = "制作备注"
+
+[node name="RegionNotes" type="TextEdit" parent="MainTabs/区域/RegionWorkspace/RegionFormScroll/RegionForm"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 70)
+layout_mode = 2
+wrap_mode = 1
+
+[node name="RegionEventButtonsLabel" type="Label" parent="MainTabs/区域/RegionWorkspace/RegionFormScroll/RegionForm"]
+layout_mode = 2
+text = "区域事件（独立于主线剧情链）"
+
+[node name="RegionEventButtons" type="HBoxContainer" parent="MainTabs/区域/RegionWorkspace/RegionFormScroll/RegionForm"]
+layout_mode = 2
+
+[node name="AddLocationEventButton" type="Button" parent="MainTabs/区域/RegionWorkspace/RegionFormScroll/RegionForm/RegionEventButtons"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "添加地点事件"
+
+[node name="AddRandomEventButton" type="Button" parent="MainTabs/区域/RegionWorkspace/RegionFormScroll/RegionForm/RegionEventButtons"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "添加随机事件"
+
+[node name="角色" type="HSplitContainer" parent="MainTabs"]
+unique_name_in_owner = true
+layout_mode = 2
+split_offset = 320
+script = ExtResource("5_character")
+
+[node name="CharacterSidebar" type="VBoxContainer" parent="MainTabs/角色"]
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+
+[node name="CharacterHint" type="Label" parent="MainTabs/角色/CharacterSidebar"]
+layout_mode = 2
+text = "按区域管理角色条目。entity_id 应与场景 resident_anchor 一致。"
+
+[node name="CharacterRegionFilter" type="OptionButton" parent="MainTabs/角色/CharacterSidebar"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="CharacterSearch" type="LineEdit" parent="MainTabs/角色/CharacterSidebar"]
+unique_name_in_owner = true
+layout_mode = 2
+placeholder_text = "搜索角色名或 entity_id"
+clear_button_enabled = true
+
+[node name="CharacterList" type="ItemList" parent="MainTabs/角色/CharacterSidebar"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+allow_reselect = true
+
+[node name="CharacterButtons" type="HBoxContainer" parent="MainTabs/角色/CharacterSidebar"]
+layout_mode = 2
+
+[node name="NewCharacterButton" type="Button" parent="MainTabs/角色/CharacterSidebar/CharacterButtons"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "新增"
+
+[node name="DuplicateCharacterButton" type="Button" parent="MainTabs/角色/CharacterSidebar/CharacterButtons"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "复制"
+
+[node name="DeleteCharacterButton" type="Button" parent="MainTabs/角色/CharacterSidebar/CharacterButtons"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "删除"
+
+[node name="CharacterFormScroll" type="ScrollContainer" parent="MainTabs/角色"]
+layout_mode = 2
+size_flags_horizontal = 3
+horizontal_scroll_mode = 0
+
+[node name="CharacterForm" type="VBoxContainer" parent="MainTabs/角色/CharacterFormScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="CharacterEntryIdLabel" type="Label" parent="MainTabs/角色/CharacterFormScroll/CharacterForm"]
+layout_mode = 2
+text = "条目 ID"
+
+[node name="CharacterEntryId" type="LineEdit" parent="MainTabs/角色/CharacterFormScroll/CharacterForm"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="CharacterEntryHint" type="Label" parent="MainTabs/角色/CharacterFormScroll/CharacterForm"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.847059, 0.419608, 0.419608, 1)
+
+[node name="CharacterRegionIdLabel" type="Label" parent="MainTabs/角色/CharacterFormScroll/CharacterForm"]
+layout_mode = 2
+text = "所属区域 ID"
+
+[node name="CharacterRegionId" type="LineEdit" parent="MainTabs/角色/CharacterFormScroll/CharacterForm"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="CharacterEntityIdLabel" type="Label" parent="MainTabs/角色/CharacterFormScroll/CharacterForm"]
+layout_mode = 2
+text = "entity_id（与场景锚点一致）"
+
+[node name="CharacterEntityId" type="LineEdit" parent="MainTabs/角色/CharacterFormScroll/CharacterForm"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="CharacterEntityHint" type="Label" parent="MainTabs/角色/CharacterFormScroll/CharacterForm"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.847059, 0.419608, 0.419608, 1)
+
+[node name="CharacterBindingIdLabel" type="Label" parent="MainTabs/角色/CharacterFormScroll/CharacterForm"]
+layout_mode = 2
+text = "binding_id（已接入实体时填写）"
+
+[node name="CharacterBindingId" type="LineEdit" parent="MainTabs/角色/CharacterFormScroll/CharacterForm"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="CharacterRoleLabel" type="Label" parent="MainTabs/角色/CharacterFormScroll/CharacterForm"]
+layout_mode = 2
+text = "类型"
+
+[node name="CharacterRole" type="OptionButton" parent="MainTabs/角色/CharacterFormScroll/CharacterForm"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="CharacterSpaceIdLabel" type="Label" parent="MainTabs/角色/CharacterFormScroll/CharacterForm"]
+layout_mode = 2
+text = "所在地点 space_id"
+
+[node name="CharacterSpaceId" type="LineEdit" parent="MainTabs/角色/CharacterFormScroll/CharacterForm"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="PickCharacterSpaceButton" type="Button" parent="MainTabs/角色/CharacterFormScroll/CharacterForm"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "从区域地点选择"
+
+[node name="CharacterAnchorNodeLabel" type="Label" parent="MainTabs/角色/CharacterFormScroll/CharacterForm"]
+layout_mode = 2
+text = "场景锚点节点名"
+
+[node name="CharacterAnchorNode" type="LineEdit" parent="MainTabs/角色/CharacterFormScroll/CharacterForm"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="PickCharacterAnchorButton" type="Button" parent="MainTabs/角色/CharacterFormScroll/CharacterForm"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "从场景扫描选择锚点"
+
+[node name="CharacterPresenceLabel" type="Label" parent="MainTabs/角色/CharacterFormScroll/CharacterForm"]
+layout_mode = 2
+text = "出现时段"
+
+[node name="CharacterPresence" type="OptionButton" parent="MainTabs/角色/CharacterFormScroll/CharacterForm"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="CharacterTitleZhLabel" type="Label" parent="MainTabs/角色/CharacterFormScroll/CharacterForm"]
+layout_mode = 2
+text = "中文名"
+
+[node name="CharacterTitleZh" type="LineEdit" parent="MainTabs/角色/CharacterFormScroll/CharacterForm"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="CharacterTitleEnLabel" type="Label" parent="MainTabs/角色/CharacterFormScroll/CharacterForm"]
+layout_mode = 2
+text = "英文名"
+
+[node name="CharacterTitleEn" type="LineEdit" parent="MainTabs/角色/CharacterFormScroll/CharacterForm"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="CharacterSummaryZhLabel" type="Label" parent="MainTabs/角色/CharacterFormScroll/CharacterForm"]
+layout_mode = 2
+text = "中文说明"
+
+[node name="CharacterSummaryZh" type="TextEdit" parent="MainTabs/角色/CharacterFormScroll/CharacterForm"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 90)
+layout_mode = 2
+wrap_mode = 1
+
+[node name="CharacterSummaryEnLabel" type="Label" parent="MainTabs/角色/CharacterFormScroll/CharacterForm"]
+layout_mode = 2
+text = "英文说明"
+
+[node name="CharacterSummaryEn" type="TextEdit" parent="MainTabs/角色/CharacterFormScroll/CharacterForm"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 90)
+layout_mode = 2
+wrap_mode = 1
+
+[node name="CharacterSceneHint" type="Label" parent="MainTabs/角色/CharacterFormScroll/CharacterForm"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.662745, 0.662745, 0.662745, 1)
+text = ""
+
+[node name="CharacterPortraitPathLabel" type="Label" parent="MainTabs/角色/CharacterFormScroll/CharacterForm"]
+layout_mode = 2
+text = "预览图 portrait_path（res://）"
+
+[node name="CharacterPortraitPath" type="LineEdit" parent="MainTabs/角色/CharacterFormScroll/CharacterForm"]
+unique_name_in_owner = true
+layout_mode = 2
+placeholder_text = "res://assets/..."
+
+[node name="CharacterMapSpritePathLabel" type="Label" parent="MainTabs/角色/CharacterFormScroll/CharacterForm"]
+layout_mode = 2
+text = "地图精灵 map_sprite_path（可选）"
+
+[node name="CharacterMapSpritePath" type="LineEdit" parent="MainTabs/角色/CharacterFormScroll/CharacterForm"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="CharacterBindingStatus" type="Label" parent="MainTabs/角色/CharacterFormScroll/CharacterForm"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.662745, 0.662745, 0.662745, 1)
+text = ""
+
+[node name="CharacterOpenSceneButton" type="Button" parent="MainTabs/角色/CharacterFormScroll/CharacterForm"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "在编辑器中打开场景"
+
+[node name="角色预览" type="VBoxContainer" parent="MainTabs"]
+unique_name_in_owner = true
+layout_mode = 2
+script = ExtResource("6_roster")
+
+[node name="RosterHint" type="Label" parent="MainTabs/角色预览"]
+layout_mode = 2
+text = "按区域预览角色立绘/肖像。图片路径来自角色页 portrait_path 或 entity_binding。"
+
+[node name="RosterRegionFilter" type="OptionButton" parent="MainTabs/角色预览"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="RosterPreviewHint" type="Label" parent="MainTabs/角色预览"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.662745, 0.662745, 0.662745, 1)
+
+[node name="RosterScroll" type="ScrollContainer" parent="MainTabs/角色预览"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="RosterCardGrid" type="GridContainer" parent="MainTabs/角色预览/RosterScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+columns = 4
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 10
+
+[node name="地点" type="HSplitContainer" parent="MainTabs"]
+unique_name_in_owner = true
+layout_mode = 2
+split_offset = 320
+script = ExtResource("7_space")
+
+[node name="SpaceSidebar" type="VBoxContainer" parent="MainTabs/地点"]
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+
+[node name="SpaceHint" type="Label" parent="MainTabs/地点/SpaceSidebar"]
+layout_mode = 2
+text = "浏览全部地点。数据来自场景目录与扫描。"
+
+[node name="SpaceSearch" type="LineEdit" parent="MainTabs/地点/SpaceSidebar"]
+unique_name_in_owner = true
+layout_mode = 2
+placeholder_text = "搜索地点或区域"
+clear_button_enabled = true
+
+[node name="SpaceTree" type="Tree" parent="MainTabs/地点/SpaceSidebar"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+hide_root = true
+
+[node name="SpaceOpenSceneButton" type="Button" parent="MainTabs/地点/SpaceSidebar"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "在编辑器中打开场景"
+
+[node name="SpaceDetail" type="RichTextLabel" parent="MainTabs/地点"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+bbcode_enabled = true
+fit_content = false
+scroll_active = true
+
+[node name="校验报告" type="VBoxContainer" parent="MainTabs"]
+layout_mode = 2
+
+[node name="ValidationHint" type="Label" parent="MainTabs/校验报告"]
+layout_mode = 2
+text = "校验会检查重复 ID、空文本、不存在的场景/物品/后续事件，以及非法触发条件。"
+
+[node name="ValidationReport" type="RichTextLabel" parent="MainTabs/校验报告"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+bbcode_enabled = true
+fit_content = false
+scroll_active = true
+
+[node name="ReloadConfirm" type="ConfirmationDialog" parent="."]
+unique_name_in_owner = true
+title = "放弃未保存修改"
+dialog_text = "重新载入会丢失当前未保存的编辑。是否继续？"
+ok_button_text = "重新载入"
+cancel_button_text = "取消"
+
+[node name="DeleteConfirm" type="ConfirmationDialog" parent="."]
+unique_name_in_owner = true
+title = "确认删除"
+dialog_text = "删除后需要重新保存并同步。是否继续？"
+ok_button_text = "删除"
+cancel_button_text = "取消"
+
+[node name="RestoreConfirm" type="ConfirmationDialog" parent="."]
+unique_name_in_owner = true
+title = "恢复上次剧情备份"
+dialog_text = "将恢复最近一次保存前的剧情源数据。当前磁盘版本会先另存一份补救备份。是否继续？"
+ok_button_text = "恢复"
+cancel_button_text = "取消"

@@ -1,0 +1,21 @@
+Godot Content Authoring Studio
+
+Public candidate / 公开候选版
+
+Completed / 已完成
+- Allowlisted application code copied into an independent workspace.
+- Original project files, original data link and original Git history untouched.
+- No manuscript documents, authored stories, characters, item catalogs or backups copied.
+- Original region-name lookup removed; original tuning design replaced with data configuration.
+- Generic English product name; MIT license approved by owner.
+- Existing English/Chinese interface switch retained; missing static labels supplemented.
+- Empty public JSON data templates supplied.
+
+Pending / 待验证
+- Godot executable unavailable at previously recorded location and not found on PATH.
+- tests/public_smoke.gd supplied but not executed yet.
+- Full dynamic-text localization audit and real UI checks still required.
+- Runtime save/export round-trip still requires Godot validation.
+
+Publishing this preview does not imply completed runtime validation.
+本候选版的推送不代表已完成运行验收，尚非正式发布版。
