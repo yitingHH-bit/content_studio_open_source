@@ -10,12 +10,22 @@ Completed / 已完成
 - Generic English product name; MIT license approved by owner.
 - Existing English/Chinese interface switch retained; missing static labels supplemented.
 - Empty public JSON data templates supplied.
+- tests/public_smoke.gd executed headless on Godot 4.7.2 and passing / 冒烟测试已在 Godot 4.7.2 无界面运行并通过.
+- Fixed: new story chains/events losing their IDs; object/book form written into the
+  wrong record after re-sorting; language switch restoring stale text; binding_id lookup
+  and empty-ID anchor matching. Regression checks for each are in the smoke test.
+  已修复：新建剧情链/事件 ID 丢失；列表重排后表单写错条目；切换语言恢复旧文字；
+  binding_id 查找与空 ID 误匹配。每项都有对应回归检查。
+- Dynamic text localized in the main, region, character, roster, space, tuning and rules panels.
 
 Pending / 待验证
-- Godot executable unavailable at previously recorded location and not found on PATH.
-- tests/public_smoke.gd supplied but not executed yet.
-- Full dynamic-text localization audit and real UI checks still required.
-- Runtime save/export round-trip still requires Godot validation.
+- Manual check of the real (windowed) UI still required / 仍需在窗口界面中手动检查.
+- Runtime save/export round-trip not yet validated (tests run in memory only).
+  保存与导出的完整往返尚未验证（测试只在内存中进行）。
+- Exported (non-editor) build not yet tested / 尚未测试导出版。
+- Consistency-check diagnostics not fully audited for English text.
+- No UI to create spaces/regions; edit data/world/new_world_space_catalog.json by hand.
+  界面尚不能新建地点/区域，需手动编辑 new_world_space_catalog.json。
 
 Publishing this preview does not imply completed runtime validation.
 本候选版的推送不代表已完成运行验收，尚非正式发布版。
