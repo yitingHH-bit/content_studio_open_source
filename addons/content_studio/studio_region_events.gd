@@ -5,6 +5,7 @@ extends RefCounted
 const CHAIN_KIND_MAIN := "main"
 const CHAIN_KIND_LOCATION := "location"
 const CHAIN_KIND_RANDOM := "random"
+const Locale := preload("res://addons/content_studio/studio_locale.gd")
 
 const CHAIN_SUFFIX := {
 	CHAIN_KIND_LOCATION: "location",
@@ -145,9 +146,9 @@ static func create_region_event(content: Dictionary, region_id: String, kind: St
 
 static func chain_kind_label(kind: String) -> String:
 	match kind:
-		CHAIN_KIND_LOCATION: return "地点"
-		CHAIN_KIND_RANDOM: return "随机"
-		_: return "主线"
+		CHAIN_KIND_LOCATION: return Locale.pick("地点", "Space")
+		CHAIN_KIND_RANDOM: return Locale.pick("随机", "Random")
+		_: return Locale.pick("主线", "Main")
 
 
 static func _event_id_set(content: Dictionary) -> Dictionary:

@@ -5,6 +5,7 @@ signal dirtiness_changed()
 
 const JsonStore := preload("res://addons/content_studio/studio_json_store.gd")
 const Catalog := preload("res://addons/content_studio/studio_rules_catalog.gd")
+const Locale := preload("res://addons/content_studio/studio_locale.gd")
 
 var _current_path := ""
 var _loaded_mtime: int = 0
@@ -170,13 +171,13 @@ func _load_rule_text(path: String) -> void:
 		_dirty = false
 	_loaded_mtime = JsonStore.get_modified_time(path)
 	var entry := Catalog.entry_for_path(path)
-	_rules_meta.text = "[b]%s[/b]\n状态：%s\n领域：%s\n\n修改后点工具栏「保存源数据」或「保存并同步到游戏」写回磁盘。运行中需重新进入场景或重启游戏才会加载新规则。" % [
+	_rules_meta.text = Locale.pick("[b]%s[/b]\n状态：%s\n领域：%s\n\n修改后点工具栏「保存源数据」或「保存并同步到游戏」写回磁盘。运行中需重新进入场景或重启游戏才会加载新规则。", "[b]%s[/b]\nStatus: %s\nDomain: %s\n\nAfter editing, click Save Sources or Save & Sync to Game. A running game must re-enter the scene or restart to load new rules.") % [
 		path,
 		str(entry.get("status", "UNKNOWN")),
 		str(entry.get("domain", "")),
 	]
 	var editable := bool(entry.get("editable", true))
-	_rules_hint.text = "可直接编辑 JSON。" if editable else "⚠ 该规则为高优先级锁定项；编辑前请确认设计已解锁。"
+	_rules_hint.text = Locale.pick("可直接编辑 JSON。", "JSON can be edited directly.") if editable else Locale.pick("⚠ 该规则为高优先级锁定项；编辑前请确认设计已解锁。", "⚠ This rule is locked as high priority; confirm the design is unlocked before editing.")
 	_rules_hint.modulate = Color.WHITE if editable else Color("ffb0b0")
 	_loading = false
 
@@ -184,7 +185,7 @@ func _load_rule_text(path: String) -> void:
 func _format_current_rule() -> void:
 	var parsed := JsonStore.validate_json_text(_rules_editor.text)
 	if not bool(parsed.get("ok", false)):
-		_rules_hint.text = str(parsed.get("error", "JSON 无效"))
+		_rules_hint.text = Locale.message(str(parsed.get("error", "JSON 无效")))
 		_rules_hint.modulate = Color("ffb0b0")
 		return
 	_loading = true

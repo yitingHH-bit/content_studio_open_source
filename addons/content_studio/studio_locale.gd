@@ -146,6 +146,31 @@ const ENGLISH := {
 }
 
 const MESSAGE_REPLACEMENTS := [
+	["已绑定 · 场景有锚点", "Bound · scene marker found"],
+	["已绑定 · 场景未找到锚点", "Bound · no scene marker"],
+	["场景有空槽 · 未写入 binding", "Scene slot only · not in binding"],
+	["仅后台登记", "Authoring only"],
+	["设计占位", "Design placeholder"],
+	["JSON 语法错误：", "JSON syntax error: "],
+	["根节点必须是 JSON 对象。", "The root must be a JSON object."],
+	["JSON 无效", "Invalid JSON"],
+	["无法解析", "cannot parse"],
+	["已创建地点事件，请填写标题、挂点或概率后保存。", "Created a space event. Fill in the title, marker, or chance, then save."],
+	["已创建随机事件，请填写标题、挂点或概率后保存。", "Created a random event. Fill in the title, marker, or chance, then save."],
+	["没有可选择的 ", "Nothing to choose: "],
+	["已复制 ID：", "Copied ID: "],
+	["存在阻止同步的错误。", "Blocking errors prevent syncing."],
+	["剧情保存失败：", "Story save failed: "],
+	["物件目录保存失败：", "Object catalog save failed: "],
+	["数值保存失败（", "Tuning save failed ("],
+	["规则保存失败（", "Rules save failed ("],
+	["）：", "): "],
+	["(仅后台事件引用)", "(referenced by authoring only)"],
+	["保存前备份失败，已停止写入：", "Backup before saving failed; nothing was written: "],
+	["无法写入 ", "Cannot write "],
+	["备份不存在：", "Backup does not exist: "],
+	["备份文件已损坏：", "Backup file is corrupted: "],
+	["恢复前无法备份当前版本：", "Cannot back up the current version before restoring: "],
 	["已载入 ", "Loaded "],
 	[" 个物件与书籍、", " objects and books, "],
 	[" 条剧情链、", " story chains, "],
@@ -237,7 +262,11 @@ static func text(source: String) -> String:
 static func message(source: String) -> String:
 	if not is_english():
 		return source
-	var translated := text(source)
+	return _english_message(source)
+
+
+static func _english_message(source: String) -> String:
+	var translated := str(ENGLISH.get(source, source))
 	if translated != source:
 		return translated
 	for pair in MESSAGE_REPLACEMENTS:
@@ -252,7 +281,8 @@ static func apply_to_tree(root: Node) -> void:
 
 
 static func _apply_node(node: Node) -> void:
-	if node is Label or node is BaseButton:
+	# OptionButton text mirrors its selected item and is owned by code.
+	if (node is Label or node is BaseButton) and not node is OptionButton:
 		_apply_property(node, &"text", META_TEXT, true)
 	if node is LineEdit:
 		_apply_property(node, &"placeholder_text", META_PLACEHOLDER, false)
@@ -263,11 +293,22 @@ static func _apply_node(node: Node) -> void:
 
 
 static func _apply_property(node: Object, property: StringName, metadata: StringName, dynamic: bool) -> void:
-	var source := str(node.get(property))
-	if source.is_empty():
+	var current := str(node.get(property))
+	if current.is_empty():
 		return
-	if not node.has_meta(metadata):
-		node.set_meta(metadata, source)
-	else:
+	var source := ""
+	if node.has_meta(metadata):
 		source = str(node.get_meta(metadata))
+		# Code replaced the static text since it was cached (status, hints, counts).
+		# Restoring the cached source would show stale data, so let the code own it.
+		if current != source and current != str(ENGLISH.get(source, source)) and current != _english_message(source):
+			node.remove_meta(metadata)
+			return
+	else:
+		# Only static scene labels with a known translation are managed here.
+		# Dynamic text is localized by the code that writes it.
+		if not ENGLISH.has(current):
+			return
+		source = current
+		node.set_meta(metadata, source)
 	node.set(property, message(source) if dynamic else text(source))

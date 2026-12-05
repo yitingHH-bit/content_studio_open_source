@@ -18,6 +18,7 @@ const Consistency := preload("res://addons/content_studio/studio_consistency.gd"
 const EntityBinding := preload("res://addons/content_studio/studio_entity_binding.gd")
 const JsonStore := preload("res://addons/content_studio/studio_json_store.gd")
 const Workspace := preload("res://addons/content_studio/studio_workspace.gd")
+const Locale := preload("res://addons/content_studio/studio_locale.gd")
 
 
 static func load_authoring() -> Dictionary:
@@ -297,7 +298,7 @@ static func _book_to_item(book: Dictionary) -> Dictionary:
 	var description: Dictionary = book.get("description", {})
 	var pages: Dictionary = book.get("pages", {})
 	var item: Dictionary = book.get("item", {})
-	var tags: Array = item.get("tags", ["BOOK", "READABLE"])
+	var tags: Array = (item.get("tags", ["BOOK", "READABLE"]) as Array).duplicate()
 	if "BOOK" not in tags:
 		tags.append("BOOK")
 	if "READABLE" not in tags:
@@ -551,7 +552,7 @@ static func find_book_id_owner(content: Dictionary, book_id: String, except_inde
 		if index == except_index:
 			continue
 		if books[index] is Dictionary and str(books[index].get("book_id", "")) == book_id:
-			return "与第 %d 本书重复" % (index + 1)
+			return Locale.pick("与第 %d 本书重复", "Duplicates book #%d") % (index + 1)
 	return ""
 
 
@@ -563,7 +564,7 @@ static func find_chain_id_owner(content: Dictionary, chain_id: String, except_in
 		if index == except_index:
 			continue
 		if chains[index] is Dictionary and str(chains[index].get("chain_id", "")) == chain_id:
-			return "与第 %d 条剧情链重复" % (index + 1)
+			return Locale.pick("与第 %d 条剧情链重复", "Duplicates story chain #%d") % (index + 1)
 	return ""
 
 
@@ -580,7 +581,7 @@ static func find_event_id_owner(content: Dictionary, event_id: String, except_ch
 				continue
 			var event = chain.get("events", [])[event_index]
 			if event is Dictionary and str(event.get("event_id", "")) == event_id:
-				return "与剧情链「%s」中的事件重复" % str(chain.get("chain_id", ""))
+				return Locale.pick("与剧情链「%s」中的事件重复", "Duplicates an event in story chain \"%s\"") % str(chain.get("chain_id", ""))
 	return ""
 
 
@@ -601,7 +602,7 @@ static func find_character_entry_owner(content: Dictionary, entry_id: String, ex
 		if index == except_index:
 			continue
 		if entries[index] is Dictionary and str(entries[index].get("entry_id", "")) == entry_id:
-			return "与第 %d 个角色条目重复" % (index + 1)
+			return Locale.pick("与第 %d 个角色条目重复", "Duplicates character record #%d") % (index + 1)
 	return ""
 
 
@@ -613,7 +614,7 @@ static func find_character_entity_owner(content: Dictionary, entity_id: String, 
 		if index == except_index:
 			continue
 		if entries[index] is Dictionary and str(entries[index].get("entity_id", "")) == entity_id:
-			return "与第 %d 个角色条目的 entity_id 重复" % (index + 1)
+			return Locale.pick("与第 %d 个角色条目的 entity_id 重复", "Same entity_id as character record #%d") % (index + 1)
 	return ""
 
 

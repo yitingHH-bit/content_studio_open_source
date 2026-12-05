@@ -7,6 +7,7 @@ signal jump_to_region(region_id: String)
 const Store := preload("res://addons/content_studio/content_store.gd")
 const WorldIndex := preload("res://addons/content_studio/studio_world_index.gd")
 const EntityBinding := preload("res://addons/content_studio/studio_entity_binding.gd")
+const Locale := preload("res://addons/content_studio/studio_locale.gd")
 
 var _content: Dictionary = {}
 var _world_index: Dictionary = {}
@@ -123,13 +124,13 @@ func _populate_presence() -> void:
 
 func _refresh_region_filter() -> void:
 	_region_filter.clear()
-	_region_filter.add_item("全部区域")
+	_region_filter.add_item(Locale.pick("全部区域", "All Regions"))
 	_region_filter.set_item_metadata(0, "")
 	for region in _world_index.get("regions", []):
 		if not region is Dictionary:
 			continue
 		var region_id := str(region.get("region_id", ""))
-		var title := _localized(region.get("title", {}), "zh")
+		var title := _localized(region.get("title", {}), "en" if Locale.is_english() else "zh")
 		_region_filter.add_item("%s  [%s]" % [title, region_id])
 		_region_filter.set_item_metadata(_region_filter.item_count - 1, region_id)
 	if not _filter_region.is_empty():
@@ -166,7 +167,7 @@ func _refresh_character_list() -> void:
 			continue
 		_visible_indices.append(index)
 		_character_list.add_item("%s\n%s · %s" % [
-			_localized(entry.get("title", {}), "zh"),
+			_localized(entry.get("title", {}), "en" if Locale.is_english() else "zh"),
 			str(entry.get("entity_id", "")),
 			str(entry.get("role", "NPC")),
 		])
@@ -236,7 +237,7 @@ func _new_character() -> void:
 	_commit_current_character()
 	var region_id := _filter_region if not _filter_region.is_empty() else _region_id.text.strip_edges()
 	if region_id.is_empty():
-		_scene_hint.text = "请先在上方选择区域，或填写所属区域 ID。"
+		_scene_hint.text = Locale.pick("请先在上方选择区域，或填写所属区域 ID。", "Choose a region above or enter a region ID.")
 		return
 	var characters: Array = _content.get("characters", [])
 	var existing: Dictionary = {}
@@ -314,8 +315,8 @@ func _open_space_picker() -> void:
 	menu.id_pressed.connect(func(index: int) -> void:
 		_space_id.text = str(menu.get_item_metadata(index))
 		_on_field_changed()
-		menu.queue_free()
 	)
+	menu.popup_hide.connect(menu.queue_free, CONNECT_DEFERRED)
 	menu.position = %PickCharacterSpaceButton.get_global_position() + Vector2(0, %PickCharacterSpaceButton.size.y)
 	menu.popup()
 
@@ -342,33 +343,33 @@ func _open_anchor_picker() -> void:
 		if _space_id.text.strip_edges().is_empty():
 			_space_id.text = str(anchor.get("space_id", ""))
 		_on_field_changed()
-		menu.queue_free()
 	)
+	menu.popup_hide.connect(menu.queue_free, CONNECT_DEFERRED)
 	menu.position = %PickCharacterAnchorButton.get_global_position() + Vector2(0, %PickCharacterAnchorButton.size.y)
 	menu.popup()
 
 
 func _refresh_hints() -> void:
 	var entry_conflict := Store.find_character_entry_owner(_content, _entry_id.text.strip_edges(), _current_index)
-	_entry_hint.text = "⚠ %s" % entry_conflict if not entry_conflict.is_empty() else ""
+	_entry_hint.text = "⚠ %s" % Locale.message(entry_conflict) if not entry_conflict.is_empty() else ""
 	var entity_conflict := Store.find_character_entity_owner(_content, _entity_id.text.strip_edges(), _current_index)
-	_entity_hint.text = "⚠ %s" % entity_conflict if not entity_conflict.is_empty() else ""
+	_entity_hint.text = "⚠ %s" % Locale.message(entity_conflict) if not entity_conflict.is_empty() else ""
 	var entry := _character_at(_current_index)
 	if not entry.is_empty():
 		var status := EntityBinding.resolve_status(entry, _world_index.get("scene_anchors", []))
-		_binding_status.text = str(status.get("label", ""))
+		_binding_status.text = Locale.message(str(status.get("label", "")))
 	var space_id := _space_id.text.strip_edges()
 	var entity_id := _entity_id.text.strip_edges()
 	if space_id.is_empty() or entity_id.is_empty():
-		_scene_hint.text = "填写地点与 entity_id 后，可与场景锚点对照。"
+		_scene_hint.text = Locale.pick("填写地点与 entity_id 后，可与场景锚点对照。", "Enter a space and entity_id to compare against scene markers.")
 		return
 	var matched := false
 	for anchor in _world_index.get("scene_anchors", []):
 		if anchor is Dictionary and str(anchor.get("space_id", "")) == space_id and str(anchor.get("entity_id", "")) == entity_id:
 			matched = true
-			_scene_hint.text = "✓ 场景已找到锚点：%s（%s）" % [str(anchor.get("node_name", "")), str(anchor.get("scene", "")).get_file()]
+			_scene_hint.text = Locale.pick("✓ 场景已找到锚点：%s（%s）", "✓ Scene marker found: %s (%s)") % [str(anchor.get("node_name", "")), str(anchor.get("scene", "")).get_file()]
 			return
-	_scene_hint.text = "⚠ 当前场景扫描未找到对应锚点；请确认已在地图放置 resident_anchor。"
+	_scene_hint.text = Locale.pick("⚠ 当前场景扫描未找到对应锚点；请确认已在地图放置 resident_anchor。", "⚠ No matching marker in the scanned scenes; make sure a resident_anchor is placed on the map.")
 
 
 func _open_scene_for_character() -> void:
@@ -384,10 +385,10 @@ func _open_scene_for_character() -> void:
 				scene_path = str(space.get("scene", ""))
 				break
 	if scene_path.is_empty():
-		_scene_hint.text = "未找到可打开的场景路径。"
+		_scene_hint.text = Locale.pick("未找到可打开的场景路径。", "No scene path is available to open.")
 		return
-	if Engine.is_editor_hint():
-		EditorInterface.open_scene_from_path(scene_path)
+	if Engine.is_editor_hint() and Engine.has_singleton("EditorInterface"):
+		Engine.get_singleton("EditorInterface").open_scene_from_path(scene_path)
 	else:
 		_scene_hint.text = scene_path
 

@@ -3,6 +3,7 @@ extends VBoxContainer
 
 const EntityBinding := preload("res://addons/content_studio/studio_entity_binding.gd")
 const Workspace := preload("res://addons/content_studio/studio_workspace.gd")
+const Locale := preload("res://addons/content_studio/studio_locale.gd")
 
 var _world_index: Dictionary = {}
 var _filter_region := ""
@@ -34,13 +35,13 @@ func set_region_filter(region_id: String) -> void:
 
 func _refresh_region_filter() -> void:
 	_region_filter.clear()
-	_region_filter.add_item("全部区域")
+	_region_filter.add_item(Locale.pick("全部区域", "All Regions"))
 	_region_filter.set_item_metadata(0, "")
 	for region in _world_index.get("regions", []):
 		if not region is Dictionary:
 			continue
 		var region_id := str(region.get("region_id", ""))
-		var title := _localized(region.get("title", {}), "zh")
+		var title := _localized(region.get("title", {}), "en" if Locale.is_english() else "zh")
 		_region_filter.add_item("%s  [%s]" % [title, region_id])
 		_region_filter.set_item_metadata(_region_filter.item_count - 1, region_id)
 	if _filter_region.is_empty():
@@ -63,7 +64,7 @@ func _refresh_cards() -> void:
 		for actor in _all_actors(region):
 			_grid.add_child(_make_card(region, actor))
 			count += 1
-	_hint.text = "共 %d 个角色条目。填写 portrait_path 后此处显示预览图。" % count
+	_hint.text = Locale.pick("共 %d 个角色条目。填写 portrait_path 后此处显示预览图。", "%d character records. Fill in portrait_path to show a preview here.") % count
 
 
 func _all_actors(region: Dictionary) -> Array[Dictionary]:
@@ -93,7 +94,7 @@ func _make_card(region: Dictionary, actor: Dictionary) -> PanelContainer:
 	body.add_child(portrait)
 	var title := Label.new()
 	title.text = "%s\n[%s] %s" % [
-		_localized(actor.get("title", {}), "zh"),
+		_localized(actor.get("title", {}), "en" if Locale.is_english() else "zh"),
 		str(actor.get("role", "")),
 		str(actor.get("entity_id", "")),
 	]
@@ -101,9 +102,9 @@ func _make_card(region: Dictionary, actor: Dictionary) -> PanelContainer:
 	body.add_child(title)
 	var meta := Label.new()
 	meta.text = "%s\n@%s\n%s" % [
-		_localized(region.get("title", {}), "zh"),
+		_localized(region.get("title", {}), "en" if Locale.is_english() else "zh"),
 		str(actor.get("space_id", "")),
-		str(status.get("label", "")),
+		Locale.message(str(status.get("label", ""))),
 	]
 	meta.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	meta.add_theme_color_override("font_color", Color("9ab0a0"))

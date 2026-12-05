@@ -138,6 +138,8 @@ func _apply_interface_language(refresh_dynamic_content: bool) -> void:
 		_update_book_preview()
 		_update_story_preview()
 		_render_validation(_collect_all_issues())
+		_refresh_id_hints()
+		%CatalogDetail.text = Locale.pick("选择左侧条目查看详情。", "Select an entry on the left to view details.")
 	_update_dirty_label()
 	%StatusLabel.text = Locale.message(_status_source)
 
@@ -169,7 +171,10 @@ func _request_restore_latest_authoring() -> void:
 		_set_status("没有可恢复的剧情源数据备份。先保存一次修改后才会产生备份。", true)
 		return
 	var newest: Dictionary = backups[0]
-	%RestoreConfirm.dialog_text = "将恢复最近一次保存前的剧情源数据：\n%s\n\n当前磁盘版本会先另存一份补救备份。是否继续？" % str(newest.get("file_name", ""))
+	%RestoreConfirm.dialog_text = Locale.pick(
+		"将恢复最近一次保存前的剧情源数据：\n%s\n\n当前磁盘版本会先另存一份补救备份。是否继续？",
+		"Restore the story source saved before the latest save:\n%s\n\nThe current disk version will be backed up first. Continue?"
+	) % str(newest.get("file_name", ""))
 	%RestoreConfirm.popup_centered()
 
 
@@ -310,7 +315,18 @@ func _validate_content() -> void:
 
 func _refresh_book_list() -> void:
 	var selected_id: String = _current_book_id()
+	# The archive is sorted by ID, so a renamed record can move. Track the record
+	# itself (source + source index) instead of its old sorted position; otherwise
+	# the open form would later be committed into a different record.
+	var current_ref: Dictionary = archive_entries[current_book_index].duplicate() if current_book_index >= 0 and current_book_index < archive_entries.size() else {}
 	_rebuild_archive_entries()
+	if not current_ref.is_empty():
+		var remapped := -1
+		for index in range(archive_entries.size()):
+			if str(archive_entries[index].get("source", "")) == str(current_ref.get("source", "")) and int(archive_entries[index].get("index", -1)) == int(current_ref.get("index", -1)):
+				remapped = index
+				break
+		current_book_index = remapped if remapped >= 0 else mini(current_book_index, archive_entries.size() - 1)
 	%BookList.clear()
 	book_visible_indices.clear()
 	var query: String = %BookSearch.text.strip_edges().to_lower()
@@ -332,6 +348,16 @@ func _refresh_book_list() -> void:
 
 
 func _refresh_story_tree() -> void:
+	# Programmatic TreeItem.select() emits item_selected. Without this guard the
+	# handler committed the previous (or empty) form into the row being selected,
+	# which wiped new chains/events or turned them into copies of the old one.
+	var was_loading := loading_form
+	loading_form = true
+	_rebuild_story_tree()
+	loading_form = was_loading
+
+
+func _rebuild_story_tree() -> void:
 	var selected_id: String = _current_story_id()
 	%StoryTree.clear()
 	var root: TreeItem = %StoryTree.create_item()
@@ -762,8 +788,15 @@ func _request_delete(kind: String) -> void:
 	if kind == "STORY" and _chain_at(current_chain_index).is_empty():
 		return
 	pending_delete = kind
-	var archive_label := "书籍" if _archive_source_at(current_book_index) == "BOOK" else "物件"
-	%DeleteConfirm.dialog_text = "将删除当前%s。源文件保存前仍可通过“重新载入”恢复。" % (archive_label if kind == "BOOK" else ("事件" if current_event_index >= 0 else "剧情链"))
+	var target_label := ""
+	if kind == "BOOK":
+		target_label = Locale.pick("书籍", "book") if _archive_source_at(current_book_index) == "BOOK" else Locale.pick("物件", "object")
+	else:
+		target_label = Locale.pick("事件", "event") if current_event_index >= 0 else Locale.pick("剧情链", "story chain")
+	%DeleteConfirm.dialog_text = Locale.pick(
+		"将删除当前%s。源文件保存前仍可通过“重新载入”恢复。",
+		"The current %s will be deleted. Until you save, Reload can still restore it."
+	) % target_label
 	%DeleteConfirm.popup_centered()
 
 
@@ -1166,8 +1199,10 @@ func _update_dirty_label() -> void:
 
 
 func _scan_filesystem() -> void:
-	if Engine.is_editor_hint():
-		var filesystem := EditorInterface.get_resource_filesystem()
+	# Looked up at runtime: a literal EditorInterface reference fails to parse in
+	# exported (non-editor) builds of this standalone app.
+	if Engine.is_editor_hint() and Engine.has_singleton("EditorInterface"):
+		var filesystem = Engine.get_singleton("EditorInterface").get_resource_filesystem()
 		if filesystem != null:
 			filesystem.scan_sources()
 
@@ -1364,6 +1399,13 @@ func _select_book_index(book_index: int) -> void:
 
 
 func _select_story_index(chain_index: int, event_index: int) -> void:
+	var was_loading := loading_form
+	loading_form = true
+	_select_story_row(chain_index, event_index)
+	loading_form = was_loading
+
+
+func _select_story_row(chain_index: int, event_index: int) -> void:
 	var item: TreeItem = %StoryTree.get_root().get_first_child() if %StoryTree.get_root() != null else null
 	while item != null:
 		var meta = item.get_metadata(0)
@@ -1415,7 +1457,7 @@ func _process(_delta: float) -> void:
 		return
 	if _has_unsaved_changes():
 		%FileSyncBanner.visible = true
-		%FileSyncLabel.text = "磁盘上的源文件已更新：%s。当前面板仍有未保存修改。" % _short_file_list(changed_files)
+		%FileSyncLabel.text = Locale.pick("磁盘上的源文件已更新：%s。当前面板仍有未保存修改。", "Source files changed on disk: %s. This panel still has unsaved edits.") % _short_file_list(changed_files)
 		return
 	_reload_from_disk()
 	_set_status("检测到源文件在外部被修改，已自动重新载入。", false)
@@ -1612,9 +1654,9 @@ func navigate_to_region_characters(region_id: String) -> void:
 
 
 func _open_scene_in_editor(scene_path: String) -> void:
-	if scene_path.is_empty() or not Engine.is_editor_hint():
+	if scene_path.is_empty() or not Engine.is_editor_hint() or not Engine.has_singleton("EditorInterface"):
 		return
-	EditorInterface.open_scene_from_path(scene_path)
+	Engine.get_singleton("EditorInterface").open_scene_from_path(scene_path)
 
 
 func _open_flag_picker() -> void:
@@ -1642,7 +1684,7 @@ func _on_region_selected_for_characters(region_id: String) -> void:
 
 
 func _open_book_region_picker() -> void:
-	_open_picker("region", reference_index.get("regions", []), func(value: String) -> void: %BookRegionId.text = value)
+	_open_picker("region", reference_index.get("regions", []), func(value: String) -> void: %BookRegionId.text = value, %PickBookRegionButton)
 
 
 func _open_book_space_picker() -> void:
@@ -1658,7 +1700,7 @@ func _open_book_space_picker() -> void:
 		if value not in current:
 			current.append(value)
 		%BookSpaceIds.text = ", ".join(PackedStringArray(current))
-	)
+	, %PickBookSpaceButton)
 
 
 func _refresh_catalog_tree() -> void:
@@ -1734,7 +1776,7 @@ func _on_catalog_selected() -> void:
 	if not meta is Dictionary:
 		return
 	if str(meta.get("kind", "")) == "GROUP":
-		%CatalogDetail.text = "展开分组查看条目。双击条目可复制 ID。"
+		%CatalogDetail.text = Locale.pick("展开分组查看条目。双击条目可复制 ID。", "Expand a group to inspect entries. Double-click an entry to copy its ID.")
 		return
 	%CatalogDetail.text = _catalog_detail_text(meta)
 
@@ -1758,26 +1800,26 @@ func _catalog_detail_text(meta: Dictionary) -> String:
 	var entry: Dictionary = meta.get("entry", {})
 	match kind:
 		"chain":
-			return "[b]剧情链[/b]\nID：%s\n标题：%s\n区域：%s\n事件数：%s\n\n双击复制 chain_id。" % [
+			return Locale.pick("[b]剧情链[/b]\nID：%s\n标题：%s\n区域：%s\n事件数：%s\n\n双击复制 chain_id。", "[b]Story Chain[/b]\nID: %s\nTitle: %s\nRegion: %s\nEvents: %s\n\nDouble-click to copy chain_id.") % [
 				_bb(str(entry.get("chain_id", ""))),
 				_bb(str(entry.get("title", ""))),
 				_bb(str(entry.get("region", ""))),
 				str(entry.get("event_count", 0)),
 			]
 		"event":
-			return "[b]事件[/b]\nID：%s\n标题：%s\n剧情链：%s\n地点：%s\n挂点：%s\n触发：%s\n启用：%s\n\n双击复制 event_id。" % [
+			return Locale.pick("[b]事件[/b]\nID：%s\n标题：%s\n剧情链：%s\n地点：%s\n挂点：%s\n触发：%s\n启用：%s\n\n双击复制 event_id。", "[b]Event[/b]\nID: %s\nTitle: %s\nStory chain: %s\nSpace: %s\nMarker: %s\nTrigger: %s\nEnabled: %s\n\nDouble-click to copy event_id.") % [
 				_bb(str(entry.get("event_id", ""))),
 				_bb(str(entry.get("title", ""))),
 				_bb(str(entry.get("chain_id", ""))),
 				_bb(str(entry.get("space_id", ""))),
 				_bb(str(entry.get("marker_id", ""))),
-				_bb(str(entry.get("mode", ""))),
-				"是" if bool(entry.get("enabled", true)) else "否",
+				_bb(_trigger_mode_label(str(entry.get("mode", "")))),
+				Locale.pick("是", "Yes") if bool(entry.get("enabled", true)) else Locale.pick("否", "No"),
 			]
 		"book":
-			return "[b]书籍[/b]\nID：%s\n标题：%s\n\n双击复制 book_id。" % [_bb(str(entry.get("book_id", ""))), _bb(str(entry.get("title", "")))]
+			return Locale.pick("[b]书籍[/b]\nID：%s\n标题：%s\n\n双击复制 book_id。", "[b]Book[/b]\nID: %s\nTitle: %s\n\nDouble-click to copy book_id.") % [_bb(str(entry.get("book_id", ""))), _bb(str(entry.get("title", "")))]
 		"space":
-			return "[b]地点[/b]\nspace_id：%s\n标题：%s\n区域：%s\n类型：%s\n场景：%s\n\n双击复制 space_id。" % [
+			return Locale.pick("[b]地点[/b]\nspace_id：%s\n标题：%s\n区域：%s\n类型：%s\n场景：%s\n\n双击复制 space_id。", "[b]Space[/b]\nspace_id: %s\nTitle: %s\nRegion: %s\nKind: %s\nScene: %s\n\nDouble-click to copy space_id.") % [
 				_bb(str(entry.get("space_id", ""))),
 				_bb(str(entry.get("title", ""))),
 				_bb(str(entry.get("region", ""))),
@@ -1785,15 +1827,15 @@ func _catalog_detail_text(meta: Dictionary) -> String:
 				_bb(str(entry.get("scene", ""))),
 			]
 		"marker":
-			return "[b]地图挂点[/b]\nmarker_id：%s\n地点：%s\n来源：%s\n\n双击复制 marker_id。" % [
+			return Locale.pick("[b]地图挂点[/b]\nmarker_id：%s\n地点：%s\n来源：%s\n\n双击复制 marker_id。", "[b]Map Marker[/b]\nmarker_id: %s\nSpace: %s\nSource: %s\n\nDouble-click to copy marker_id.") % [
 				_bb(str(entry.get("marker_id", ""))),
 				_bb(str(entry.get("space_id", ""))),
-				_bb(str(entry.get("scene", ""))),
+				_bb(Locale.message(str(entry.get("scene", "")))),
 			]
 		"item":
-			return "[b]物品[/b]\nitem_id：%s\n名称：%s\n\n双击复制 item_id。" % [_bb(str(entry.get("item_id", ""))), _bb(str(entry.get("name", "")))]
+			return Locale.pick("[b]物品[/b]\nitem_id：%s\n名称：%s\n\n双击复制 item_id。", "[b]Item[/b]\nitem_id: %s\nName: %s\n\nDouble-click to copy item_id.") % [_bb(str(entry.get("item_id", ""))), _bb(str(entry.get("name", "")))]
 		"region":
-			return "[b]区域代号[/b]\n%s\n\n用于剧情链「所属区域」字段。双击复制。" % _bb(str(entry.get("region", "")))
+			return Locale.pick("[b]区域代号[/b]\n%s\n\n用于剧情链「所属区域」字段。双击复制。", "[b]Region ID[/b]\n%s\n\nUsed by the story chain Region field. Double-click to copy.") % _bb(str(entry.get("region", "")))
 		_:
 			return ""
 
@@ -1813,18 +1855,18 @@ func _catalog_copy_id(meta: Dictionary) -> String:
 
 func _refresh_id_hints() -> void:
 	var book_conflict := _archive_id_owner(%BookId.text.strip_edges(), current_book_index)
-	%BookIdHint.text = "⚠ %s" % book_conflict if not book_conflict.is_empty() else ""
+	%BookIdHint.text = "⚠ %s" % Locale.message(book_conflict) if not book_conflict.is_empty() else ""
 	var chain_conflict := Store.find_chain_id_owner(content, %ChainId.text.strip_edges(), current_chain_index)
-	%ChainIdHint.text = "⚠ %s" % chain_conflict if not chain_conflict.is_empty() else ""
+	%ChainIdHint.text = "⚠ %s" % Locale.message(chain_conflict) if not chain_conflict.is_empty() else ""
 	var event_conflict := Store.find_event_id_owner(content, %EventId.text.strip_edges(), current_chain_index, current_event_index)
-	%EventIdHint.text = "⚠ %s" % event_conflict if not event_conflict.is_empty() else ""
+	%EventIdHint.text = "⚠ %s" % Locale.message(event_conflict) if not event_conflict.is_empty() else ""
 	var next_id: String = %EventNextId.text.strip_edges()
 	if next_id.is_empty():
 		%EventNextIdHint.text = ""
 	elif not _event_id_exists(next_id):
-		%EventNextIdHint.text = "⚠ 后续事件 ID 不存在"
+		%EventNextIdHint.text = Locale.pick("⚠ 后续事件 ID 不存在", "⚠ Next event ID does not exist")
 	else:
-		%EventNextIdHint.text = "✓ 已引用：%s" % next_id
+		%EventNextIdHint.text = Locale.pick("✓ 已引用：%s", "✓ Linked: %s") % next_id
 	var book_region: String = %BookRegionId.text.strip_edges()
 	if book_region.is_empty():
 		_set_field_warning(%BookRegionId, false)
@@ -1873,7 +1915,7 @@ func _archive_id_owner(record_id: String, except_archive_index: int) -> String:
 		if archive_index == except_archive_index:
 			continue
 		if _archive_ref_id(archive_entries[archive_index]) == record_id:
-			return "与已有%s重复" % ("书籍" if _archive_source_at(archive_index) == "BOOK" else "物件")
+			return Locale.pick("与已有%s重复", "Duplicates an existing %s") % (Locale.pick("书籍", "book") if _archive_source_at(archive_index) == "BOOK" else Locale.pick("物件", "object"))
 	return ""
 
 
@@ -1902,7 +1944,7 @@ func _open_next_event_picker() -> void:
 	_open_picker("event", reference_index.get("events", []), func(value: String) -> void: %EventNextId.text = value)
 
 
-func _open_picker(kind: String, entries: Array, apply_callable: Callable) -> void:
+func _open_picker(kind: String, entries: Array, apply_callable: Callable, anchor_button: Control = null) -> void:
 	_picker_menu.clear()
 	_picker_menu.set_meta("apply", apply_callable)
 	if entries.is_empty():
@@ -1924,23 +1966,25 @@ func _open_picker(kind: String, entries: Array, apply_callable: Callable) -> voi
 		else:
 			continue
 		_picker_menu.add_item(label)
-		_picker_menu.set_item_metadata(index, value)
-	var button: Control = null
-	match kind:
-		"region": button = %PickRegionButton
-		"space": button = %PickSpaceButton
-		"marker": button = %PickMarkerButton
-		"event": button = %PickNextEventButton
-		"flag": button = %PickFlagButton
-		"item": button = %PickItemButton
-		"combat": button = %PickCombatButton
+		# Use the menu row, not the source index: skipped entries shifted them.
+		_picker_menu.set_item_metadata(_picker_menu.item_count - 1, value)
+	var button: Control = anchor_button
+	if button == null:
+		match kind:
+			"region": button = %PickRegionButton
+			"space": button = %PickSpaceButton
+			"marker": button = %PickMarkerButton
+			"event": button = %PickNextEventButton
+			"flag": button = %PickFlagButton
+			"item": button = %PickItemButton
+			"combat": button = %PickCombatButton
 	if button != null:
 		_picker_menu.position = button.get_global_position() + Vector2(0, button.size.y)
 	_picker_menu.popup()
 
 
-func _on_picker_selected(index: int) -> void:
+func _on_picker_selected(id: int) -> void:
 	var apply_callable: Callable = _picker_menu.get_meta("apply", Callable())
-	var value := str(_picker_menu.get_item_metadata(index))
+	var value := str(_picker_menu.get_item_metadata(_picker_menu.get_item_index(id)))
 	if apply_callable.is_valid():
 		apply_callable.call(value)

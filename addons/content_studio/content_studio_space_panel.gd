@@ -3,6 +3,7 @@ extends HSplitContainer
 
 signal open_scene_requested(scene_path: String)
 signal space_focus_requested(space_id: String)
+const Locale := preload("res://addons/content_studio/studio_locale.gd")
 
 var _world_index: Dictionary = {}
 var _current_space_id := ""
@@ -96,22 +97,22 @@ func _build_space_detail(space_id: String, scene_path: String) -> String:
 	var lines: PackedStringArray = []
 	lines.append("[b]%s[/b]" % _bb(str(space_row.get("title", space_id))))
 	lines.append("[color=#9ab]%s[/color]" % _bb(space_id))
-	lines.append("场景：%s" % _bb(scene_path))
-	lines.append("类型：%s" % _bb(str(space_row.get("kind", ""))))
+	lines.append(Locale.pick("场景：%s", "Scene: %s") % _bb(scene_path))
+	lines.append(Locale.pick("类型：%s", "Kind: %s") % _bb(str(space_row.get("kind", ""))))
 	lines.append("")
-	lines.append("[b]链接地点[/b]")
+	lines.append(Locale.pick("[b]链接地点[/b]", "[b]Linked Spaces[/b]"))
 	for link in space_row.get("links", []):
 		lines.append("• %s" % _bb(str(link)))
 	lines.append("")
-	lines.append("[b]场景锚点[/b]")
+	lines.append(Locale.pick("[b]场景锚点[/b]", "[b]Scene Markers[/b]"))
 	for anchor in _anchors_for_space(space_id):
 		lines.append("• %s  %s  [%s]" % [_bb(str(anchor.get("node_name", ""))), _bb(str(anchor.get("entity_id", ""))), _bb(str(anchor.get("marker_group", "")))])
 	lines.append("")
-	lines.append("[b]地上物品[/b]")
+	lines.append(Locale.pick("[b]地上物品[/b]", "[b]Ground Items[/b]"))
 	for pickup in _pickups_for_space(space_id):
 		lines.append("• %s" % _bb(str(pickup.get("item_id", ""))))
 	lines.append("")
-	lines.append("[b]事件挂点[/b]")
+	lines.append(Locale.pick("[b]事件挂点[/b]", "[b]Event Markers[/b]"))
 	for marker in _markers_for_space(space_id):
 		lines.append("• %s" % _bb(str(marker.get("marker_id", ""))))
 	return "\n".join(lines)

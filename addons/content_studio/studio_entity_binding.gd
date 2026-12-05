@@ -15,7 +15,7 @@ static func load_bindings() -> Dictionary:
 		var entity_id := str(entity.get("entity_id", ""))
 		if not entity_id.is_empty():
 			by_entity[entity_id] = entity
-		var binding_key := str(entity.get("entity_id", ""))
+		var binding_key := str(entity.get("binding_id", ""))
 		if not binding_key.is_empty():
 			by_binding[binding_key] = entity
 	return {"by_entity": by_entity, "by_binding": by_binding}
@@ -35,7 +35,10 @@ static func resolve_status(entry: Dictionary, scene_anchors: Array) -> Dictionar
 	for anchor in scene_anchors:
 		if not anchor is Dictionary:
 			continue
-		if str(anchor.get("entity_id", "")) == entity_id or str(anchor.get("binding_id", "")) == binding_id:
+		# Empty IDs must never match: "" == "" made every anchor look bound.
+		var entity_match := not entity_id.is_empty() and str(anchor.get("entity_id", "")) == entity_id
+		var binding_match := not binding_id.is_empty() and str(anchor.get("binding_id", "")) == binding_id
+		if entity_match or binding_match:
 			has_anchor = true
 			anchor_scene = str(anchor.get("scene", ""))
 			break

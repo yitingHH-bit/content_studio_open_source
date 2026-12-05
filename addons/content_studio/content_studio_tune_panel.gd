@@ -5,6 +5,7 @@ signal dirtiness_changed()
 
 const JsonStore := preload("res://addons/content_studio/studio_json_store.gd")
 const Profiles := preload("res://addons/content_studio/studio_tune_profiles.gd")
+const Locale := preload("res://addons/content_studio/studio_locale.gd")
 
 var _data_by_file: Dictionary = {}
 var _loaded_mtimes: Dictionary = {}
@@ -132,10 +133,10 @@ func _refresh_current_group_fields() -> void:
 	_field_controls.clear()
 	var group := _group_for_id(_current_group_id)
 	if group.is_empty():
-		_source_label.text = "选择左侧分组开始调参。"
+		_source_label.text = Locale.pick("选择左侧分组开始调参。", "Select a group on the left to begin tuning.")
 		return
 	var file_path := str(group.get("file", ""))
-	_source_label.text = "源文件：%s" % file_path
+	_source_label.text = Locale.pick("源文件：%s", "Source file: %s") % file_path
 	var root: Dictionary = _data_by_file.get(file_path, {})
 	for field in group.get("fields", []):
 		if not field is Dictionary:

@@ -8,6 +8,7 @@ signal region_event_requested(kind: String, region_id: String)
 
 const WorldIndex := preload("res://addons/content_studio/studio_world_index.gd")
 const RegionEvents := preload("res://addons/content_studio/studio_region_events.gd")
+const Locale := preload("res://addons/content_studio/studio_locale.gd")
 
 var _content: Dictionary = {}
 var _world_index: Dictionary = {}
@@ -99,6 +100,7 @@ func _refresh_region_tree() -> void:
 			continue
 		var region_id := str(region.get("region_id", ""))
 		var title_zh := _localized(region.get("title", {}), "zh")
+		var display_title := _localized(region.get("title", {}), "en" if Locale.is_english() else "zh")
 		var haystack := ("%s %s %s" % [region_id, title_zh, _localized(region.get("title", {}), "en")]).to_lower()
 		if not query.is_empty() and query not in haystack:
 			continue
@@ -107,9 +109,9 @@ func _refresh_region_tree() -> void:
 		if not chapter_id.is_empty():
 			if not chapter_items.has(chapter_id):
 				var chapter_item: TreeItem = _region_tree.create_item(root)
-				var chapter_title := _localized(region.get("chapter_title", {}), "zh")
+				var chapter_title := _localized(region.get("chapter_title", {}), "en" if Locale.is_english() else "zh")
 				var totals: Dictionary = chapter_totals.get(chapter_id, {})
-				chapter_item.set_text(0, "%s  [%s]  %d分区 · %d地点 · %d事件" % [
+				chapter_item.set_text(0, Locale.pick("%s  [%s]  %d分区 · %d地点 · %d事件", "%s  [%s]  %d regions · %d spaces · %d events") % [
 					chapter_title,
 					chapter_id,
 					int(totals.get("regions", 0)),
@@ -131,8 +133,8 @@ func _refresh_region_tree() -> void:
 			match str(event.get("chain_kind", "main")):
 				RegionEvents.CHAIN_KIND_LOCATION: location_count += 1
 				RegionEvents.CHAIN_KIND_RANDOM: random_count += 1
-		item.set_text(0, "%s  [%s]  %d地点 · %d事件（地点%d/随机%d）" % [
-			title_zh, region_id, space_count, event_count, location_count, random_count,
+		item.set_text(0, Locale.pick("%s  [%s]  %d地点 · %d事件（地点%d/随机%d）", "%s  [%s]  %d spaces · %d events (space %d / random %d)") % [
+			display_title, region_id, space_count, event_count, location_count, random_count,
 		])
 		item.set_metadata(0, region_id)
 		if region_id == _current_region_id:
@@ -219,13 +221,13 @@ func _load_region_form(region_id: String) -> void:
 
 func _build_detail(region: Dictionary) -> String:
 	if region.is_empty():
-		return "选择左侧区域查看详情。"
+		return Locale.pick("选择左侧区域查看详情。", "Select a region on the left to view details.")
 	var lines: PackedStringArray = []
-	lines.append("[b]%s[/b]  [color=#9ab]%s[/color]" % [_bb(_localized(region.get("title", {}), "zh")), _bb(str(region.get("region_id", "")))])
+	lines.append("[b]%s[/b]  [color=#9ab]%s[/color]" % [_bb(_localized(region.get("title", {}), "en" if Locale.is_english() else "zh")), _bb(str(region.get("region_id", "")))])
 	lines.append("")
-	lines.append(_bb(_localized(region.get("summary", {}), "zh")))
+	lines.append(_bb(_localized(region.get("summary", {}), "en" if Locale.is_english() else "zh")))
 	lines.append("")
-	lines.append("[b]地点[/b]（%d）" % region.get("spaces", []).size())
+	lines.append(Locale.pick("[b]地点[/b]（%d）", "[b]Spaces[/b] (%d)") % region.get("spaces", []).size())
 	for space in region.get("spaces", []):
 		if space is Dictionary:
 			var space_id := str(space.get("space_id", ""))
@@ -236,50 +238,50 @@ func _build_detail(region: Dictionary) -> String:
 				_bb(str(space.get("kind", ""))),
 			])
 	lines.append("")
-	_append_event_group(lines, region, "主线剧情", RegionEvents.CHAIN_KIND_MAIN)
-	_append_event_group(lines, region, "地点事件", RegionEvents.CHAIN_KIND_LOCATION)
-	_append_event_group(lines, region, "随机事件", RegionEvents.CHAIN_KIND_RANDOM)
+	_append_event_group(lines, region, Locale.pick("主线剧情", "Main Story"), RegionEvents.CHAIN_KIND_MAIN)
+	_append_event_group(lines, region, Locale.pick("地点事件", "Space Events"), RegionEvents.CHAIN_KIND_LOCATION)
+	_append_event_group(lines, region, Locale.pick("随机事件", "Random Events"), RegionEvents.CHAIN_KIND_RANDOM)
 	lines.append("")
-	lines.append("[b]角色[/b]（%d）" % region.get("npcs", []).size())
+	lines.append(Locale.pick("[b]角色[/b]（%d）", "[b]Characters[/b] (%d)") % region.get("npcs", []).size())
 	for actor in region.get("npcs", []):
 		if actor is Dictionary:
 			lines.append("• [url=character:%s]%s[/url]  [color=#9ab]%s[/color]  @%s  %s" % [
 				str(actor.get("entry_id", actor.get("entity_id", ""))),
-				_bb(_localized(actor.get("title", {}), "zh")),
+				_bb(_localized(actor.get("title", {}), "en" if Locale.is_english() else "zh")),
 				_bb(str(actor.get("entity_id", ""))),
 				_bb(str(actor.get("space_id", ""))),
 				_bb(str(actor.get("source", ""))),
 			])
 	lines.append("")
-	lines.append("[b]精英[/b]（%d）  [b]Boss[/b]（%d）  [b]怪物[/b]（%d）" % [
+	lines.append(Locale.pick("[b]精英[/b]（%d）  [b]Boss[/b]（%d）  [b]怪物[/b]（%d）", "[b]Elites[/b] (%d)  [b]Bosses[/b] (%d)  [b]Monsters[/b] (%d)") % [
 		region.get("elites", []).size(),
 		region.get("bosses", []).size(),
 		region.get("monsters", []).size(),
 	])
 	for actor in region.get("elites", []):
 		if actor is Dictionary:
-			lines.append("• 精英 %s  [color=#9ab]%s[/color]" % [_bb(_localized(actor.get("title", {}), "zh")), _bb(str(actor.get("entity_id", "")))])
+			lines.append((Locale.pick("• 精英 %s", "• Elite %s") + "  [color=#9ab]%s[/color]") % [_bb(_localized(actor.get("title", {}), "en" if Locale.is_english() else "zh")), _bb(str(actor.get("entity_id", "")))])
 	for actor in region.get("bosses", []):
 		if actor is Dictionary:
-			lines.append("• Boss %s  [color=#9ab]%s[/color]" % [_bb(_localized(actor.get("title", {}), "zh")), _bb(str(actor.get("entity_id", "")))])
+			lines.append("• Boss %s  [color=#9ab]%s[/color]" % [_bb(_localized(actor.get("title", {}), "en" if Locale.is_english() else "zh")), _bb(str(actor.get("entity_id", "")))])
 	for actor in region.get("monsters", []):
 		if actor is Dictionary:
-			lines.append("• 怪物 %s  [color=#9ab]%s[/color]" % [_bb(_localized(actor.get("title", {}), "zh")), _bb(str(actor.get("entity_id", "")))])
+			lines.append((Locale.pick("• 怪物 %s", "• Monster %s") + "  [color=#9ab]%s[/color]") % [_bb(_localized(actor.get("title", {}), "en" if Locale.is_english() else "zh")), _bb(str(actor.get("entity_id", "")))])
 	lines.append("")
-	lines.append("[b]物件与书籍[/b]（%d）" % region.get("archive", region.get("books", [])).size())
+	lines.append(Locale.pick("[b]物件与书籍[/b]（%d）", "[b]Objects & Books[/b] (%d)") % region.get("archive", region.get("books", [])).size())
 	for record in region.get("archive", region.get("books", [])):
 		if record is Dictionary:
 			var space_labels: PackedStringArray = []
 			for space_value in record.get("space_ids", []):
 				space_labels.append(str(space_value))
-			lines.append("• [%s] %s  [color=#9ab]%s[/color]  出生地点：%s" % [
+			lines.append(Locale.pick("• [%s] %s  [color=#9ab]%s[/color]  出生地点：%s", "• [%s] %s  [color=#9ab]%s[/color]  Spawn spaces: %s") % [
 				_bb(str(record.get("item_type", "ITEM"))),
-				_bb(_localized(record.get("title", {}), "zh")),
+				_bb(_localized(record.get("title", {}), "en" if Locale.is_english() else "zh")),
 				_bb(str(record.get("record_id", record.get("book_id", "")))),
 				_bb(", ".join(space_labels)),
 			])
 	lines.append("")
-	lines.append("[b]场景扫描[/b]：%d 个锚点，%d 个地上物品" % [region.get("scene_anchors", []).size(), region.get("scene_pickups", []).size()])
+	lines.append(Locale.pick("[b]场景扫描[/b]：%d 个锚点，%d 个地上物品", "[b]Scene scan[/b]: %d markers, %d ground items") % [region.get("scene_anchors", []).size(), region.get("scene_pickups", []).size()])
 	return "\n".join(lines)
 
 
@@ -288,10 +290,10 @@ func _append_event_group(lines: PackedStringArray, region: Dictionary, title: St
 	for event in region.get("events", []):
 		if event is Dictionary and str(event.get("chain_kind", RegionEvents.CHAIN_KIND_MAIN)) == kind:
 			matched.append(event)
-	lines.append("[b]%s[/b]（%d）" % [title, matched.size()])
+	lines.append(Locale.pick("[b]%s[/b]（%d）", "[b]%s[/b] (%d)") % [title, matched.size()])
 	for event in matched:
 		var event_id := str(event.get("event_id", ""))
-		var enabled := "启用" if bool(event.get("enabled", true)) else "停用"
+		var enabled := Locale.pick("启用", "enabled") if bool(event.get("enabled", true)) else Locale.pick("停用", "disabled")
 		var extra := ""
 		if kind == RegionEvents.CHAIN_KIND_RANDOM:
 			extra = "  %.0f%%" % (float(event.get("chance", 0.0)) * 100.0)
@@ -299,13 +301,13 @@ func _append_event_group(lines: PackedStringArray, region: Dictionary, title: St
 			extra = "  @%s #%s" % [str(event.get("space_id", "")), str(event.get("marker_id", ""))]
 		lines.append("• [url=event:%s]%s[/url]  [color=#9ab]%s[/color]%s  %s" % [
 			event_id,
-			_bb(_localized(event.get("title", {}), "zh")),
+			_bb(_localized(event.get("title", {}), "en" if Locale.is_english() else "zh")),
 			_bb(event_id),
 			extra,
 			enabled,
 		])
 	if matched.is_empty():
-		lines.append("• （暂无）")
+		lines.append(Locale.pick("• （暂无）", "• (none)"))
 
 
 func _request_region_event(kind: String) -> void:

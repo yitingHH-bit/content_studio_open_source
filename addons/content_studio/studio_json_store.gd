@@ -4,6 +4,7 @@ extends RefCounted
 
 const BACKUP_DIR := "user://content_studio_public/backups"
 const MAX_BACKUPS_PER_FILE := 100
+const Locale := preload("res://addons/content_studio/studio_locale.gd")
 
 
 static func load_json(path: String) -> Dictionary:
@@ -132,7 +133,7 @@ static func _json_error_line(text: String) -> String:
 	var json := JSON.new()
 	var error := json.parse(text)
 	if error != OK:
-		return "第 %d 行附近" % json.get_error_line()
+		return Locale.pick("第 %d 行附近", "near line %d") % json.get_error_line()
 	return "无法解析"
 
 

@@ -1,8 +1,8 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://dugy3chb4w1hu"]
 
 [ext_resource type="PackedScene" path="res://addons/content_studio/content_studio_dock.tscn" id="1_dock"]
 
-[node name="ContentStudio" type="Control"]
+[node name="ContentStudio" type="Control" unique_id=806550816]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -10,7 +10,8 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="ContentStudioDock" parent="." instance=ExtResource("1_dock")]
+[node name="ContentStudioDock" parent="." unique_id=319847839 instance=ExtResource("1_dock")]
+visible = true
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
