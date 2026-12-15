@@ -1,0 +1,10 @@
+# Keep the Godot Asset Library / GitHub "Download ZIP" package to the addon only.
+# Clone the repository to get the standalone demo project and tests.
+/.gitattributes   export-ignore
+/.gitignore       export-ignore
+/launch.ps1       export-ignore
+/RELEASE_STATUS.txt export-ignore
+/tests            export-ignore
+/data             export-ignore
+/main.tscn        export-ignore
+/project.godot    export-ignore

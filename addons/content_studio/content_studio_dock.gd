@@ -1450,7 +1450,8 @@ func _bb(text: String) -> String:
 
 
 func _process(_delta: float) -> void:
-	if not Engine.is_editor_hint() or _ignore_external_change:
+	# Skip while the plugin's main-screen tab is hidden: no need to poll file times every editor frame.
+	if not Engine.is_editor_hint() or _ignore_external_change or not is_visible_in_tree():
 		return
 	var changed_files := _external_changed_files()
 	if changed_files.is_empty():

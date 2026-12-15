@@ -1,4 +1,4 @@
-Godot Content Authoring Studio V1.2
+Godot Content Authoring Studio V1.3
 
 Public candidate / 公开候选版
 
@@ -18,7 +18,18 @@ Completed / 已完成
   binding_id 查找与空 ID 误匹配。每项都有对应回归检查。
 - Dynamic text localized in the main, region, character, roster, space, tuning and rules panels.
 
+V1.3
+- Now a real EditorPlugin: addons/content_studio/plugin.cfg + plugin.gd add a "Content Studio"
+  main-screen tab; empty data files are created under res://data/ on first enable.
+  现在是真正的编辑器插件：启用后出现 “Content Studio” 主屏页签，首次启用自动创建空白数据文件。
+- .gitattributes limits the Asset Library / Download ZIP package to the addon folder.
+- README explains how to load data/generated/content_runtime.json in a game.
+- Checked on Godot 4.8 (headless): smoke test passes; the git-archive package installed into an
+  empty project enables cleanly, creates the 7 data files, and the tab shows/hides correctly.
+  已在 Godot 4.8 无界面验证：冒烟测试通过；打包内容装进空项目后可正常启用、生成 7 个数据文件、页签显示/隐藏正常。
+
 Pending / 待验证
+- Plugin UI not yet clicked through in a windowed editor / 插件界面尚未在窗口编辑器中逐项点检.
 - Manual check of the real (windowed) UI still required / 仍需在窗口界面中手动检查.
 - Runtime save/export round-trip not yet validated (tests run in memory only).
   保存与导出的完整往返尚未验证（测试只在内存中进行）。
